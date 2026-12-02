@@ -1,0 +1,23 @@
+buildscript {
+    repositories { maven { url = 'https://maven.minecraftforge.net' }; mavenCentral(); gradlePluginPortal() }
+    dependencies { classpath 'net.minecraftforge.gradle:ForgeGradle:5.1.+' }
+}
+apply plugin: 'net.minecraftforge.gradle'
+apply plugin: 'java'
+group = 'br.mares'
+version = '0.3.0-alpha'
+archivesBaseName = 'maresjava-1.16.5'
+java.toolchain.languageVersion = JavaLanguageVersion.of(8)
+minecraft {
+    mappings channel: 'official', version: '1.16.5'
+}
+repositories {
+    mavenCentral()
+    maven { url = 'https://cursemaven.com'; content { includeGroup 'curse.maven' } }
+}
+dependencies {
+    minecraft 'net.minecraftforge:forge:1.16.5-36.2.39'
+    if (project.hasProperty('withMineMine')) runtimeOnly fg.deobf('curse.maven:mine-mine-no-mi-78726:9108411')
+}
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+jar.finalizedBy('reobfJar')

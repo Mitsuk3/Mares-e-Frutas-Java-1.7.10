@@ -1,0 +1,26 @@
+modLoader="javafml"
+loaderVersion="[36,37)"
+license="All rights reserved"
+[[mods]]
+modId="maresjava"
+version="0.3.0-alpha"
+displayName="Mares e Frutas"
+description="Port experimental para Forge 1.16.5, com formas articuladas e animacao propria."
+[[dependencies.maresjava]]
+modId="forge"
+mandatory=true
+versionRange="[36.2.39,37)"
+ordering="NONE"
+side="BOTH"
+[[dependencies.maresjava]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.16.5,1.17)"
+ordering="NONE"
+side="BOTH"
+[[dependencies.maresjava]]
+modId="mineminenomi"
+mandatory=false
+versionRange="[0.10.12,0.11)"
+ordering="AFTER"
+side="BOTH"
