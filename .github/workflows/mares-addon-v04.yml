@@ -32,6 +32,10 @@ jobs:
             native-diff.json
       - name: Generate original ability icons
         run: python3 addon-1.16.5/generate_icons.py
+      - name: Generate original textures and sound effects
+        run: |
+          command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+          python3 addon-1.16.5/generate_original.py
       - name: Compile addon
         working-directory: addon-1.16.5
         run: gradle --no-daemon clean build
@@ -45,13 +49,15 @@ jobs:
               assert z.testzip() is None
               assert 'br/mares/addon/Addon.class' in z.namelist()
               assert 'br/mares/addon/NativeBar.class' in z.namelist()
-              assert all('br/mares/addon/'+c+'.class' in z.namelist() for c in ('NewFruits','Progress','Harbor','SailboatItem','SailRender'))
-              assert len([n for n in z.namelist() if n.startswith('assets/maresjava/textures/abilities/') and n.endswith('.png')]) == 15
+              assert all('br/mares/addon/'+c+'.class' in z.namelist() for c in ('NewFruits','Progress','Harbor','SailboatItem','SailRender','OriginalForms','OriginalFormRender','OriginalStructures'))
+              assert len([n for n in z.namelist() if n.startswith('assets/maresjava/textures/abilities/') and n.endswith('.png')]) == 21
+              assert len([n for n in z.namelist() if n.startswith('assets/maresjava/textures/forms/') and n.endswith('.png')]) == 4
+              assert len([n for n in z.namelist() if n.startswith('assets/maresjava/sounds/') and n.endswith('.ogg')]) == 5
               assert not any(n.endswith('Addon$ThreadItem.class') for n in z.namelist())
               assert not any(n.startswith(('assets/mineminenomi/','xyz/pixelatedw/','br/mares/java/')) for n in z.namelist())
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: Mares-Addon-V060-navigation-alpha
+          name: Mares-Addon-V070-original-content-alpha
           path: addon-1.16.5/build/libs/mares-addon-*.jar
           if-no-files-found: error

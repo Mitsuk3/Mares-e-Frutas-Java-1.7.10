@@ -23,7 +23,7 @@ public final class Addon {
  static final RegistryObject<Item> TRAINING=ITEMS.register("npc_training",()->new Item(new Item.Properties().stacksTo(1).tab(ItemGroup.TAB_MISC)));
  static final RegistryObject<Item> SAILBOAT=ITEMS.register("sailboat",SailboatItem::new);
  static final RegistryObject<Item> LEGACY=ITEMS.register("legacy_token",LegacyItem::new);
- public Addon(){IEventBus bus=FMLJavaModLoadingContext.get().getModEventBus();NewFruits.register();ITEMS.register(bus);NativeBar.register();bus.addListener(NativeBar::setup);bus.addGenericListener(Item.class,this::missingItems);MinecraftForge.EVENT_BUS.register(this);MinecraftForge.EVENT_BUS.register(new CreatureCompat());MinecraftForge.EVENT_BUS.register(new Progress());MinecraftForge.EVENT_BUS.register(new Harbor());}
+ public Addon(){IEventBus bus=FMLJavaModLoadingContext.get().getModEventBus();NewFruits.register();ITEMS.register(bus);OriginalForms.register(bus);NativeBar.register();bus.addListener(NativeBar::setup);bus.addGenericListener(Item.class,this::missingItems);MinecraftForge.EVENT_BUS.register(this);MinecraftForge.EVENT_BUS.register(new CreatureCompat());MinecraftForge.EVENT_BUS.register(new Progress());MinecraftForge.EVENT_BUS.register(new Harbor());MinecraftForge.EVENT_BUS.register(new OriginalForms());MinecraftForge.EVENT_BUS.register(new OriginalStructures());}
  void missingItems(RegistryEvent.MissingMappings<Item> e){for(RegistryEvent.MissingMappings.Mapping<Item> m:e.getMappings(ID))m.remap(LEGACY.get());}
  static void tell(PlayerEntity p,String s){p.displayClientMessage(new StringTextComponent(s),true);}
  static void chat(PlayerEntity p,String s){p.sendMessage(new StringTextComponent(s),p.getUUID());}

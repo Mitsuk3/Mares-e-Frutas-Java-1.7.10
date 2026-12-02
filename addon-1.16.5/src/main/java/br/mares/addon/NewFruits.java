@@ -14,12 +14,15 @@ final class NewFruits {
   add("mira_mira_no_mi","Mira Mira no Mi",NativeBar.MIRA,NativeBar.MIRA_VEIL);
   add("fuku_fuku_no_mi","Fuku Fuku no Mi",NativeBar.FUKU,NativeBar.FUKU_LIGHT);
   add("kibi_kibi_no_mi","Kibi Kibi no Mi",NativeBar.KIBI,NativeBar.KIBI_CARE);
+  addZoan("mushi_mushi_no_mi_model_kabutomushi","Mushi Mushi no Mi, Model: Kabutomushi",NativeBar.BEETLE_WALK,NativeBar.BEETLE_HYBRID,NativeBar.BEETLE_SHELL);
+  addZoan("mushi_mushi_no_mi_model_suzumebachi","Mushi Mushi no Mi, Model: Suzumebachi",NativeBar.HORNET_WALK,NativeBar.HORNET_HYBRID,NativeBar.HORNET_GLIDE);
  }
  static void add(String id,String name,AbilityCore<?>... powers){
-  Addon.ITEMS.register(id,()->new SharedTabFruit(name,powers));
+  Addon.ITEMS.register(id,()->new SharedTabFruit(name,FruitType.PARAMECIA,powers));
  }
+ static void addZoan(String id,String name,AbilityCore<?>... powers){Addon.ITEMS.register(id,()->new SharedTabFruit(name,FruitType.ZOAN,powers));}
  static final class SharedTabFruit extends AkumaNoMiItem {
-  SharedTabFruit(String name,AbilityCore<?>... powers){super(name,2,FruitType.PARAMECIA,powers);}
+  SharedTabFruit(String name,FruitType type,AbilityCore<?>... powers){super(name,2,type,powers);}
   private ItemGroup nativeTab(){
    Item reference=ForgeRegistries.ITEMS.getValue(new ResourceLocation("mineminenomi","ito_ito_no_mi"));
    if(reference instanceof AkumaNoMiItem&&reference.getItemCategory()!=null)return reference.getItemCategory();

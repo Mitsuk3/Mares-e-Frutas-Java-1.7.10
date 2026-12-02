@@ -35,6 +35,12 @@ public final class NativeBar extends Ability {
     static final AbilityCore<NativeBar> FUKU_LIGHT=make("Mares Light Outfit","fuku_fuku_no_mi","light_outfit",180,"Light clothing grants a movement boost.");
     static final AbilityCore<NativeBar> KIBI=make("Mares Animal Harmony","kibi_kibi_no_mi","animal_harmony",200,"Calm nearby animals and briefly guide them.");
     static final AbilityCore<NativeBar> KIBI_CARE=make("Mares Animal Care","kibi_kibi_no_mi","animal_care",240,"Recover health of nearby animals.");
+    static final AbilityCore<NativeBar> BEETLE_WALK=make("Mares Beetle Walk Point","mushi_mushi_no_mi_model_kabutomushi","beetle_walk",20,"Toggle a fully articulated beetle animal form.");
+    static final AbilityCore<NativeBar> BEETLE_HYBRID=make("Mares Beetle Heavy Point","mushi_mushi_no_mi_model_kabutomushi","beetle_heavy",20,"Toggle the beetle hybrid form.");
+    static final AbilityCore<NativeBar> BEETLE_SHELL=make("Mares Beetle Shell","mushi_mushi_no_mi_model_kabutomushi","beetle_shell",200,"Briefly reinforce the shell.");
+    static final AbilityCore<NativeBar> HORNET_WALK=make("Mares Hornet Fly Point","mushi_mushi_no_mi_model_suzumebachi","hornet_walk",20,"Toggle a winged hornet form.");
+    static final AbilityCore<NativeBar> HORNET_HYBRID=make("Mares Hornet Heavy Point","mushi_mushi_no_mi_model_suzumebachi","hornet_heavy",20,"Toggle the hornet hybrid form.");
+    static final AbilityCore<NativeBar> HORNET_GLIDE=make("Mares Hornet Glide","mushi_mushi_no_mi_model_suzumebachi","hornet_glide",100,"A controlled forward glide.");
     public static final AbilityCore<NativeBar> INSTANCE=THREADS;
     final String fruit,kind;
     final int cooldown;
@@ -50,7 +56,7 @@ public final class NativeBar extends Ability {
         if(!(entity instanceof ServerPlayerEntity))return;
         ServerPlayerEntity p=(ServerPlayerEntity)entity;
         if(!fruit.equals(NativeFruit.id(p))){Addon.tell(p,"Fruta nativa necessaria.");return;}
-        if(apply(p)){this.cooldownComponent.startCooldown(entity,cooldown);Progress.record(p,fruit);if(Progress.awake(p,fruit)){p.addEffect(new EffectInstance(Effects.MOVEMENT_SPEED,40,0));ring(p,ParticleTypes.ENCHANT,1.7);}}
+        if(apply(p)){this.cooldownComponent.startCooldown(entity,cooldown);Progress.record(p,fruit);if(!kind.endsWith("_walk")&&!kind.endsWith("_heavy"))OriginalForms.sound(p,"ability");if(Progress.awake(p,fruit)){p.addEffect(new EffectInstance(Effects.MOVEMENT_SPEED,40,0));ring(p,ParticleTypes.ENCHANT,1.7);}}
     }
     boolean apply(ServerPlayerEntity p){
       switch(kind){
@@ -69,6 +75,12 @@ public final class NativeBar extends Ability {
         case "light_outfit": p.addEffect(new EffectInstance(Effects.MOVEMENT_SPEED,140,1));p.addEffect(new EffectInstance(Effects.SLOW_FALLING,80,0));ring(p,ParticleTypes.CLOUD,1);return true;
         case "animal_harmony": return CreatureCompat.useFromBar(p);
         case "animal_care": for(net.minecraft.entity.passive.AnimalEntity x:p.level.getEntitiesOfClass(net.minecraft.entity.passive.AnimalEntity.class,p.getBoundingBox().inflate(8),x->x.isAlive()))x.heal(3);ring(p,ParticleTypes.HEART,2);return true;
+        case "beetle_walk": return OriginalForms.toggle(p,"beetle_walk");
+        case "beetle_heavy": return OriginalForms.toggle(p,"beetle_heavy");
+        case "beetle_shell": p.addEffect(new EffectInstance(Effects.DAMAGE_RESISTANCE,120,1));OriginalForms.sound(p,"shell");ring(p,ParticleTypes.CRIT,1.3);return true;
+        case "hornet_walk": return OriginalForms.toggle(p,"hornet_walk");
+        case "hornet_heavy": return OriginalForms.toggle(p,"hornet_heavy");
+        case "hornet_glide": p.addEffect(new EffectInstance(Effects.SLOW_FALLING,100,0));p.setDeltaMovement(p.getLookAngle().scale(.8).add(0,.3,0));p.hurtMarked=true;OriginalForms.sound(p,"wings");return true;
         default:return false;
       }
     }
