@@ -27,7 +27,7 @@ public final class FormHands{
  @SubscribeEvent public static void hand(RenderHandEvent e){
   Minecraft mc=Minecraft.getInstance();if(mc.player==null||!e.getItemStack().isEmpty())return;
   String f=mc.player.getPersistentData().getString(OriginalForms.KEY);if(!OriginalForms.VALID.contains(f))return;
-  boolean giant=f.equals("dragon_walk"),slim=f.endsWith("heavy")&&"slim".equals(mc.player.getModelName());
+  boolean giant=f.equals("dragon_walk"),slim=!f.startsWith("dragon")&&f.endsWith("heavy")&&"slim".equals(mc.player.getModelName());
   if(f.endsWith("_walk")&&!giant){e.setCanceled(true);return;}
   if(!giant&&e.getHand()!=Hand.MAIN_HAND){e.setCanceled(true);return;}
   int side=e.getHand()==Hand.MAIN_HAND?1:-1;if(mc.player.getMainArm()==HandSide.LEFT)side=-side;

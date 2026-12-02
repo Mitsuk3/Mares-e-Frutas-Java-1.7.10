@@ -13,7 +13,8 @@ public final class FormCamera {
  @SubscribeEvent public static void camera(EntityViewRenderEvent.CameraSetup e){
   Minecraft mc=Minecraft.getInstance();ActiveRenderInfo info=e.getInfo();if(failed||mc.player==null||info.getEntity()!=mc.player||!info.isDetached())return;
   String f=mc.player.getPersistentData().getString(OriginalForms.KEY);if(!OriginalForms.VALID.contains(f))return;
-  double extra=f.equals("dragon_walk")?30:f.endsWith("heavy")?3:2;
+  if(f.startsWith("dragon")&&ImportedKaidoModel.get(f.endsWith("heavy"))==null)return;
+  double extra=f.equals("dragon_walk")?22:f.endsWith("heavy")?4:2;
   try{
    if(move==null){move=ObfuscationReflectionHelper.findMethod(ActiveRenderInfo.class,"func_216782_a",double.class,double.class,double.class);zoom=ObfuscationReflectionHelper.findMethod(ActiveRenderInfo.class,"func_216779_a",double.class);}
    double clear=(Double)zoom.invoke(info,extra);move.invoke(info,-Math.max(0,clear),0d,0d);

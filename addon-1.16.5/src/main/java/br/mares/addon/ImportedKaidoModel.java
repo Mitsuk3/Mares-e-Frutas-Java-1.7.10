@@ -8,6 +8,8 @@ import com.mojang.blaze3d.vertex.IVertexBuilder;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.*;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.NativeImage;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.vector.Vector3f;
 
@@ -15,6 +17,7 @@ import net.minecraft.util.math.vector.Vector3f;
 final class ImportedKaidoModel {
  static final Map<String,ImportedKaidoModel> CACHE=new HashMap<>();
  static final Map<String,Long> RETRY=new HashMap<>();
+ static final Map<String,String> ERRORS=new HashMap<>();
  static final float[] ZERO={0,0,0};
  static final String[] SIDES={"north","south","west","east","down","up"};
  static final int[][] CORNERS={{0,2,3,1},{5,7,6,4},{4,6,2,0},{1,3,7,5},{4,0,1,5},{2,6,7,3}};
@@ -26,16 +29,15 @@ final class ImportedKaidoModel {
   ImportedKaidoModel cached=CACHE.get(key);if(cached!=null)return cached;
   long now=System.currentTimeMillis();if(RETRY.getOrDefault(key,0L)>now)return null;
   try{ImportedKaidoModel m=new ImportedKaidoModel(key,hybrid);CACHE.put(key,m);NativeBar.LOG.info("Mares loaded imported {} ({} bones, {} clips)",key,m.bones.size(),m.clips.size());return m;}
-  catch(IOException|RuntimeException ex){RETRY.put(key,now+5000);NativeBar.LOG.warn("Required Kaido resources not loaded: {}",key,ex);return null;}
+  catch(IOException|RuntimeException|LinkageError ex){RETRY.put(key,now+30000);ERRORS.put(key,ex.getClass().getSimpleName()+": "+String.valueOf(ex.getMessage()));NativeBar.LOG.error("Required Kaido resources not loaded: {}",key,ex);return null;}
  }
  static JsonObject read(String path)throws IOException{
-  ResourceLocation id=new ResourceLocation(Addon.ID,path);
-  try(InputStream in=Minecraft.getInstance().getResourceManager().getResource(id).getInputStream();Reader reader=new InputStreamReader(in,StandardCharsets.UTF_8)){
+  try(InputStream in=KaidoAssetIO.open(path);Reader reader=new InputStreamReader(in,StandardCharsets.UTF_8)){
    return new JsonParser().parse(reader).getAsJsonObject();
   }
  }
  ImportedKaidoModel(String key,boolean h)throws IOException{
-  hybrid=h;texture=new ResourceLocation(Addon.ID,"textures/entity/"+key+".png");
+  hybrid=h;texture=new ResourceLocation(Addon.ID,"runtime/"+key);
   JsonObject geo=read("geo/"+key+".geo.json").getAsJsonArray("minecraft:geometry").get(0).getAsJsonObject();
   JsonObject desc=geo.getAsJsonObject("description");tw=desc.get("texture_width").getAsFloat();th=desc.get("texture_height").getAsFloat();
   for(JsonElement element:geo.getAsJsonArray("bones")){
@@ -44,7 +46,8 @@ final class ImportedKaidoModel {
   for(Bone b:bones){b.parent=b.parentName==null?null:named.get(b.parentName);if(b.parentName!=null&&b.parent==null)throw new IllegalArgumentException("Missing parent");}
   JsonObject anim=read("animations/"+key+".animation.json").getAsJsonObject("animations");
   for(Map.Entry<String,JsonElement> e:anim.entrySet())clips.put(e.getKey().substring(e.getKey().lastIndexOf('.')+1),new Clip(e.getValue().getAsJsonObject()));
-  try(InputStream in=Minecraft.getInstance().getResourceManager().getResource(texture).getInputStream()){if(in.read()<0)throw new IOException("Empty texture");}
+  try(InputStream in=KaidoAssetIO.open("textures/entity/"+key+".png")){NativeImage image=NativeImage.read(in);if(image.getWidth()!=tw||image.getHeight()!=th){image.close();throw new IOException("Invalid texture dimensions");}Minecraft.getInstance().getTextureManager().register(texture,new DynamicTexture(image));}
+  ERRORS.remove(key);
  }
  static float[] vector(JsonElement e){if(e==null)return ZERO;if(e.isJsonObject())e=e.getAsJsonObject().get("vector");if(e==null||!e.isJsonArray()||e.getAsJsonArray().size()!=3)throw new IllegalArgumentException("Unsupported vector");JsonArray a=e.getAsJsonArray();return new float[]{a.get(0).getAsFloat(),a.get(1).getAsFloat(),a.get(2).getAsFloat()};}
  static float[] mix(float[] a,float[] b,float t){return new float[]{a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t};}
@@ -129,7 +132,7 @@ final class ImportedKaidoModel {
    if(!hybrid&&!air&&name.startsWith("body_")&&!name.equals("body_center")&&name.matches("body_[0-9]+")){rot=rot.clone();rot[0]*=.35f+.65f*coil;}
    if(hybrid&&air&&name.startsWith("leg_")){rot=rot.clone();rot[0]+=(name.endsWith("upper")?-12:18);}
    if(effect!=null){rot=effect.sample(name,effectT,true);pos=effect.sample(name,effectT,false);}
-   if(name.equals("head")&&effect==null){rot=rot.clone();rot[0]+=pitch*.35f;rot[1]-=Math.max(-45,Math.min(45,yaw))*.45f;}
+   // Preserve original keyframe rotations; no additional head tracking.
    if(fade<1&&state.previousRot!=null){rot=mix(state.previousRot[b.index],rot,fade);pos=mix(state.previousPos[b.index],pos,fade);}
    rotations[b.index]=rot;positions[b.index]=pos;
   }
@@ -143,20 +146,20 @@ final class ImportedKaidoModel {
  }
  Mat resolve(Bone b,Mat[] mats,float[][] rot,float[][] pos,boolean slim){
   if(mats[b.index]!=null)return mats[b.index];float[] p=b.parent==null?ZERO:b.parent.pivot,a=rot[b.index],v=pos[b.index];float[] r={b.rotation[0]+a[0],b.rotation[1]+a[1],b.rotation[2]+a[2]};
-  Mat local=Mat.transform(b.pivot[0]-p[0]+v[0],b.pivot[1]-p[1]+v[1],b.pivot[2]-p[2]+v[2],r,slim&&b.name.matches("arm_.*_upper")?.82f:1);
+  Mat local=Mat.transform(b.pivot[0]-p[0]+v[0],b.pivot[1]-p[1]+v[1],b.pivot[2]-p[2]+v[2],r,1);
   return mats[b.index]=b.parent==null?local:resolve(b.parent,mats,rot,pos,slim).mul(local);
  }
  void emit(MatrixStack stack,IVertexBuilder out,int light,Cube cube,Mat mat,float floor){
-  float[][] transformed=new float[8][];for(int i=0;i<8;i++){float[] q=cube.vertices[i];transformed[i]=mat.point(q[0],q[1],q[2]);}
+  float[] transformed=new float[24];float[] mm=mat.m;for(int i=0;i<8;i++){float[] q=cube.vertices[i];int j=i*3;transformed[j]=mm[0]*q[0]+mm[1]*q[1]+mm[2]*q[2]+mm[3];transformed[j+1]=mm[4]*q[0]+mm[5]*q[1]+mm[6]*q[2]+mm[7];transformed[j+2]=mm[8]*q[0]+mm[9]*q[1]+mm[10]*q[2]+mm[11];}
   MatrixStack.Entry entry=stack.last();
-  for(int i=0;i<6;i++){Face face=cube.faces[i];if(face==null)continue;float[] normal=mat.normal(cube.normals[i]);for(int k=0;k<4;k++){float[] p=transformed[CORNERS[i][k]];float u=(face.u+((k==2||k==3)?face.w:0))/tw,v=(face.v+((k==0||k==3)?face.h:0))/th;
-    out.vertex(entry.pose(),p[0]/16,(p[1]-floor)/16,p[2]/16).color(255,255,255,255).uv(u,v).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(entry.normal(),normal[0],normal[1],normal[2]).endVertex();
+  for(int i=0;i<6;i++){Face face=cube.faces[i];if(face==null)continue;float[] normal=mat.normal(cube.normals[i]);for(int k=0;k<4;k++){int p=CORNERS[i][k]*3;float u=(face.u+((k==2||k==3)?face.w:0))/tw,v=(face.v+((k==0||k==3)?face.h:0))/th;
+    out.vertex(entry.pose(),transformed[p]/16,(transformed[p+1]-floor)/16,transformed[p+2]/16).color(255,255,255,255).uv(u,v).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(entry.normal(),normal[0],normal[1],normal[2]).endVertex();
    }}
  }
  void drawHand(MatrixStack stack,IRenderTypeBuffer buffers,int light,boolean left,boolean slim,float swing,String action,float seconds){
   String name=hybrid?"arm_"+(left?"left":"right")+"_lower":"front_leg_"+(left?"left":"right")+"_lower";
   Bone base=named.get(name);if(base==null)return;IVertexBuilder out=buffers.getBuffer(RenderType.entityCutoutNoCull(texture));
-  stack.pushPose();stack.scale(slim?.82f:1,1,1);stack.mulPose(Vector3f.XP.rotationDegrees(90+swing*25));
+  stack.pushPose();stack.scale(1,1,1);stack.mulPose(Vector3f.XP.rotationDegrees(90+swing*25));
   Clip c=clips.get(action);if(c!=null){float[] q=c.sample(name,seconds,true);stack.mulPose(Vector3f.ZP.rotationDegrees(q[2]*.35f));stack.mulPose(Vector3f.XP.rotationDegrees(q[0]*.45f));}
   drawHandBone(stack,out,light,base,Mat.transform(0,0,0,ZERO,1));stack.popPose();
  }

@@ -3,7 +3,7 @@ loaderVersion="[36,37)"
 license="All rights reserved"
 [[mods]]
 modId="maresjava"
-version="0.9.1-kaido-animation-alpha"
+version="0.9.2-kaido-render-alpha"
 displayName="Mares e Frutas - Complemento"
 description="Complemento experimental com habilidades nativas e modelos de itens."
 [[dependencies.maresjava]]
