@@ -1,0 +1,1 @@
+V0.9.2 build verification: the Forge 1.16.5 findResource call now receives a single String. This commit requests a fresh build of the corrected branch, not a rerun of the obsolete failing commit. Distributable JAR must include all six original Gemini assets.
