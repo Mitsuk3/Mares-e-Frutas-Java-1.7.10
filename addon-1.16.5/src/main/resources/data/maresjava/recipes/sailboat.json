@@ -1,0 +1,1 @@
+{"type":"minecraft:crafting_shaped","pattern":[" W "," S "," B "],"key":{"W":{"item":"minecraft:white_wool"},"S":{"item":"minecraft:stick"},"B":{"item":"minecraft:spruce_boat"}},"result":{"item":"maresjava:sailboat"}}

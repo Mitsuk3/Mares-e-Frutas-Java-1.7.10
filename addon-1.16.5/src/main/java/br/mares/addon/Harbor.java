@@ -12,7 +12,7 @@ import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 final class Harbor {
  static final String OWNER="mares_crew_owner";
- static boolean companion(Entity e){return e instanceof net.minecraft.entity.passive.VillagerEntity||CreatureCompat.mca(e);}
+ static boolean companion(Entity e){return e.getType()==EntityType.VILLAGER||CreatureCompat.mca(e);}
  static List<MobEntity> near(ServerPlayerEntity p){return p.level.getEntitiesOfClass(MobEntity.class,p.getBoundingBox().inflate(20),m->companion(m)&&m.isAlive());}
  static List<MobEntity> crew(ServerPlayerEntity p){List<MobEntity> all=near(p);all.removeIf(m->!m.getPersistentData().hasUUID(OWNER)||!m.getPersistentData().getUUID(OWNER).equals(p.getUUID()));return all;}
  @SubscribeEvent public void commands(RegisterCommandsEvent e){
