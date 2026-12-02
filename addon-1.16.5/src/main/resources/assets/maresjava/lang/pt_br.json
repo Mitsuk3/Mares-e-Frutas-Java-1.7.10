@@ -66,5 +66,10 @@
   "ability.mineminenomi.mares_azure_scales": "Escamas azuis",
   "ability.maresjava.mares_azure_scales": "Escamas azuis",
   "ability.mineminenomi.mares_tsunami": "Tsunami sísmico",
-  "ability.maresjava.mares_tsunami": "Tsunami sísmico"
+  "ability.maresjava.mares_tsunami": "Tsunami sísmico",
+  "entity.maresjava.akainu": "Akainu",
+  "entity.maresjava.blackbeard": "Barba Negra",
+  "entity.maresjava.doflamingo": "Doflamingo",
+  "entity.maresjava.kaido": "Kaido",
+  "entity.maresjava.big_mom": "Big Mom"
 }

@@ -66,5 +66,10 @@
   "ability.mineminenomi.mares_azure_scales": "Mares Azure Scales",
   "ability.maresjava.mares_azure_scales": "Mares Azure Scales",
   "ability.mineminenomi.mares_tsunami": "Seismic Tsunami",
-  "ability.maresjava.mares_tsunami": "Seismic Tsunami"
+  "ability.maresjava.mares_tsunami": "Seismic Tsunami",
+  "entity.maresjava.akainu": "Akainu",
+  "entity.maresjava.blackbeard": "Blackbeard",
+  "entity.maresjava.doflamingo": "Doflamingo",
+  "entity.maresjava.kaido": "Kaido",
+  "entity.maresjava.big_mom": "Big Mom"
 }

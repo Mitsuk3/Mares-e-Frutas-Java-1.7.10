@@ -155,6 +155,14 @@ final class ImportedKaidoModel {
     out.vertex(entry.pose(),p[0]/16,(p[1]-floor)/16,p[2]/16).color(255,255,255,255).uv(u,v).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(entry.normal(),normal[0],normal[1],normal[2]).endVertex();
    }}
  }
+ void drawBoss(MatrixStack stack,IRenderTypeBuffer buffers,int light,String name,float time,float age,Playback state){
+  Clip c=clip(name);if(!name.equals(state.clip)){state.previousRot=state.lastRot;state.previousPos=state.lastPos;state.changed=age;state.clip=name;}
+  float fade=Math.max(0,Math.min(1,(age-state.changed)/4f));float[][] rot=new float[bones.size()][],pos=new float[bones.size()][];
+  Mat[] mats=new Mat[bones.size()];
+  for(Bone b:bones){float[] r=c.sample(b.name,time,true),v=c.sample(b.name,time,false);if(fade<1&&state.previousRot!=null){r=mix(state.previousRot[b.index],r,fade);v=mix(state.previousPos[b.index],v,fade);}rot[b.index]=r;pos[b.index]=v;}
+  state.lastRot=rot;state.lastPos=pos;for(Bone b:bones)resolve(b,mats,rot,pos,false);
+  IVertexBuilder out=buffers.getBuffer(RenderType.entityCutoutNoCull(texture));for(Bone b:bones)for(Cube cube:b.cubes)emit(stack,out,light,cube,mats[b.index],0);
+ }
  void drawHand(MatrixStack stack,IRenderTypeBuffer buffers,int light,boolean left,boolean slim,float swing){
   String name=hybrid?"arm_"+(left?"left":"right")+"_lower":"front_leg_"+(left?"left":"right")+"_lower";
   Bone base=named.get(name);if(base==null)return;IVertexBuilder out=buffers.getBuffer(RenderType.entityCutoutNoCull(texture));

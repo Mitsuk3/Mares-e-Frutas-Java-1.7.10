@@ -45,6 +45,7 @@ jobs:
           python3 addon-1.16.5/generate_dragon.py
           python3 addon-1.16.5/generate_fruit_sprites.py
           python3 addon-1.16.5/generate_tsunami.py
+          python3 addon-1.16.5/generate_bosses.py
       - name: Import supplied Kaido assets when available
         run: python3 addon-1.16.5/import_kaido.py
       - name: Compile addon
@@ -64,6 +65,9 @@ jobs:
                       for name,sha in json.loads(pack.read('kaido-source-sha256.json')).items():
                           assert hashlib.sha256(z.read(name)).hexdigest()==sha, name
               assert 'br/mares/addon/Addon.class' in z.namelist()
+              for boss in ('akainu','blackbeard','doflamingo','kaido','big_mom'):
+                  for path in ('geo/boss_'+boss+'.geo.json','animations/boss_'+boss+'.animation.json','textures/entity/boss_'+boss+'.png'):
+                      assert 'assets/maresjava/'+path in z.namelist()
               assert 'br/mares/addon/NativeBar.class' in z.namelist()
               assert 'br/mares/addon/Diagnostics.class' in z.namelist()
               assert 'br/mares/addon/NativeLoadout.class' in z.namelist()
@@ -81,7 +85,7 @@ jobs:
                   assert len([k for k in d if k.startswith('ability.mineminenomi.mares_')]) == 29+len(json.load(open('fruit-expansion-audit.json'))['selected'])
               for name in ('buku_buku_no_mi','mira_mira_no_mi','fuku_fuku_no_mi','kibi_kibi_no_mi','mushi_mushi_no_mi_model_kabutomushi','mushi_mushi_no_mi_model_suzumebachi','uo_uo_no_mi_model_seiryu'):
                   assert 'assets/maresjava/textures/item/'+name+'.png' in z.namelist()
-              assert all('br/mares/addon/'+c+'.class' in z.namelist() for c in ('NewFruits','Progress','Harbor','SailboatItem','SailRender','OriginalForms','OriginalFormRender','OriginalStructures','DragonTarget','DragonPowers','AzureDragonModel','InsectZoanModel','FormPhysics','FormHands','DragonBeam','BeamRender','BeamVisual','FormCamera','GeneratedExpansion','ExpansionPowers','TsunamiPower','TsunamiVisual','TsunamiRender','ImportedKaidoModel'))
+              assert all('br/mares/addon/'+c+'.class' in z.namelist() for c in ('NewFruits','Progress','Harbor','SailboatItem','SailRender','OriginalForms','OriginalFormRender','OriginalStructures','DragonTarget','DragonPowers','AzureDragonModel','InsectZoanModel','FormPhysics','FormHands','DragonBeam','BeamRender','BeamVisual','FormCamera','GeneratedExpansion','ExpansionPowers','TsunamiPower','TsunamiVisual','TsunamiRender','ImportedKaidoModel','MaresBosses','MaresBossEntity','BossNativePowers','MaresBossRenderer'))
               assert len([n for n in z.namelist() if n.startswith('assets/maresjava/textures/abilities/') and n.endswith('.png')]) == 29+len(json.load(open('fruit-expansion-audit.json'))['selected'])
               assert len([n for n in z.namelist() if n.startswith('assets/maresjava/textures/forms/') and n.endswith('.png')]) == 9
               assert len([n for n in z.namelist() if n.startswith('assets/maresjava/sounds/') and n.endswith('.ogg')]) == 9
@@ -90,6 +94,6 @@ jobs:
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: Mares-Addon-V089-imported-kaido-alpha
+          name: Mares-Addon-V090-bosses-alpha
           path: addon-1.16.5/build/libs/mares-addon-*.jar
           if-no-files-found: error
