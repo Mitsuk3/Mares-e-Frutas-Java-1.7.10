@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - 'Mares_Java_V02_Modelos_Fontes.zip'
+      - 'MaresJava_v0.2.0.zip'
       - '.github/workflows/build.yml'
 permissions:
   contents: read
@@ -14,13 +14,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        project: [MaresJava, MaresSkins]
+        project: [MaresJava]
     steps:
       - uses: actions/checkout@v4
       - name: Extrair fontes
         run: |
-          test -f Mares_Java_V02_Modelos_Fontes.zip
-          unzip -q Mares_Java_V02_Modelos_Fontes.zip -d sources
+          test -f MaresJava_v0.2.0.zip
+          unzip -q MaresJava_v0.2.0.zip -d sources
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
