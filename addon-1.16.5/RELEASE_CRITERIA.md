@@ -1,0 +1,2 @@
+# Próxima entrega
+Todas as frutas novas devem aparecer na aba de Akuma no Mi do Mine Mine no Mi, sem aba própria nem itens de habilidade. A classe SharedTabFruit usa a categoria de uma fruta nativa no preenchimento do inventário criativo. Recrutamento deve funcionar sem MCA, que permanece opcional. Critérios ainda pendentes: maioria das funcionalidades solicitadas, incluindo transformações, Haki, navegação, expansão de frutas, despertar e estruturas. Compilação não equivale a teste no jogo. Não publicar versão intermediária como versão final.

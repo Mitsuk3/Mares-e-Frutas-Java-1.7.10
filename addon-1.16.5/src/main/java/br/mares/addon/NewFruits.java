@@ -1,5 +1,11 @@
 package br.mares.addon;
 import xyz.pixelatedw.mineminenomi.items.AkumaNoMiItem;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemGroup;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.NonNullList;
+import net.minecraft.util.ResourceLocation;
+import net.minecraftforge.registries.ForgeRegistries;
 import xyz.pixelatedw.mineminenomi.api.enums.FruitType;
 import xyz.pixelatedw.mineminenomi.api.abilities.AbilityCore;
 final class NewFruits {
@@ -10,6 +16,23 @@ final class NewFruits {
   add("kibi_kibi_no_mi","Kibi Kibi no Mi",NativeBar.KIBI,NativeBar.KIBI_CARE);
  }
  static void add(String id,String name,AbilityCore<?>... powers){
-  Addon.ITEMS.register(id,()->new AkumaNoMiItem(name,2,FruitType.PARAMECIA,powers));
+  Addon.ITEMS.register(id,()->new SharedTabFruit(name,powers));
+ }
+ static final class SharedTabFruit extends AkumaNoMiItem {
+  SharedTabFruit(String name,AbilityCore<?>... powers){super(name,2,FruitType.PARAMECIA,powers);}
+  private ItemGroup nativeTab(){
+   Item reference=ForgeRegistries.ITEMS.getValue(new ResourceLocation("mineminenomi","ito_ito_no_mi"));
+   if(reference instanceof AkumaNoMiItem&&reference.getItemCategory()!=null)return reference.getItemCategory();
+   for(Item item:ForgeRegistries.ITEMS.getValues()){
+    ResourceLocation id=item.getRegistryName();
+    if(item instanceof AkumaNoMiItem&&id!=null&&"mineminenomi".equals(id.getNamespace())&&item.getItemCategory()!=null)return item.getItemCategory();
+   }
+   return null;
+  }
+  @Override public void fillItemCategory(ItemGroup tab,NonNullList<ItemStack> stacks){
+   ItemGroup target=nativeTab();
+   if(target==null){super.fillItemCategory(tab,stacks);return;}
+   if(tab==target||tab==ItemGroup.TAB_SEARCH)stacks.add(new ItemStack(this));
+  }
  }
 }
