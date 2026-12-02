@@ -53,7 +53,7 @@ public final class OriginalFormRender{
    ResourceLocation tex=new ResourceLocation(Addon.ID,"textures/forms/"+variant+".png");
    IVertexBuilder buffer=e.getBuffers().getBuffer(RenderType.entityCutoutNoCull(tex));
    if(dragon){AzureDragonModel model=DRAGONS.computeIfAbsent(variant,AzureDragonModel::new);model.draw(m,buffer,e.getLight(),age,gait,motion,p.yHeadRot-yaw,p.xRot,pose.flight||!p.isOnGround(),pose.action,p.getAttackAnim(partial));}
-   else MODELS.computeIfAbsent(variant,InsectZoanModel::new).draw(m,buffer,e.getLight(),age,motion,p.yHeadRot-yaw,p.xRot,pose.flight||!p.isOnGround(),p.getAttackAnim(partial));
+   else MODELS.computeIfAbsent(variant,InsectZoanModel::new).draw(m,buffer,e.getLight(),age,gait,motion,p.yHeadRot-yaw,p.xRot,pose.flight||!p.isOnGround(),p.getAttackAnim(partial));
   }finally{m.popPose();}
   e.setCanceled(true);
   Minecraft mc=Minecraft.getInstance();
