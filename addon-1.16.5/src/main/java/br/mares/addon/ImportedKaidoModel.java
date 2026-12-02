@@ -26,7 +26,7 @@ final class ImportedKaidoModel {
   ImportedKaidoModel cached=CACHE.get(key);if(cached!=null)return cached;
   long now=System.currentTimeMillis();if(RETRY.getOrDefault(key,0L)>now)return null;
   try{ImportedKaidoModel m=new ImportedKaidoModel(key,hybrid);CACHE.put(key,m);NativeBar.LOG.info("Mares loaded imported {} ({} bones, {} clips)",key,m.bones.size(),m.clips.size());return m;}
-  catch(IOException|RuntimeException ex){RETRY.put(key,now+5000);NativeBar.LOG.debug("Optional Kaido resources not loaded: {}",key);return null;}
+  catch(IOException|RuntimeException ex){RETRY.put(key,now+5000);NativeBar.LOG.warn("Required Kaido resources not loaded: {}",key,ex);return null;}
  }
  static JsonObject read(String path)throws IOException{
   ResourceLocation id=new ResourceLocation(Addon.ID,path);
@@ -103,22 +103,19 @@ final class ImportedKaidoModel {
   String action="",clip="";float start=-1,attackStart=-100,prevAttack=0,changed=-100;float[][] previousRot,previousPos,lastRot,lastPos;
  }
  Clip clip(String name){Clip c=clips.get(name);if(c==null)throw new IllegalArgumentException("Missing animation "+name);return c;}
- void draw(MatrixStack stack,IRenderTypeBuffer buffers,int light,float age,float gait,float movement,float yaw,float pitch,boolean air,String action,float attack,float coil,boolean slim,Playback state){
+ void draw(MatrixStack stack,IRenderTypeBuffer buffers,int light,float age,float gait,float movement,float yaw,float pitch,boolean air,String action,float actionSeconds,float attack,float coil,boolean slim,Playback state){
   if(!action.equals(state.action)){state.action=action;state.start=age;}
   if(hybrid&&attack>.02&&state.prevAttack<=.02)state.attackStart=age;state.prevAttack=attack;
-  String active=null;float duration=1;
-  if("breath".equals(action)){active="boro_breath";duration=24;}
-  else if("roar".equals(action)&&!hybrid){active="conqueror_roar";duration=30;}
-  else if("dash".equals(action)&&hybrid){active="daiitoku_raimei";duration=14;}
-  else if("dash".equals(action)){active="kaifu";duration=14;}
-  else if("scales".equals(action)&&!hybrid){active="kaen_daiko";duration=20;}
-  else if(hybrid&&age-state.attackStart<16){active="haki_punch";duration=16;}
+  String active=action.isEmpty()?null:action;
+  if(active!=null&&!clips.containsKey(active))active=null;
+  boolean automatic=active==null&&hybrid&&age-state.attackStart<44;
+  if(automatic)active="haki_punch";
   float locomotion=Math.max(0,Math.min(1,movement));float idleT=age/20f;
   Clip idle=clip(hybrid?"idle_imperial":"idle_coiled"),move=clip(hybrid?"walk_heavy":"fly");
-  float moveT=air?idleT:gait*.12f;
+  float moveT=idleT;
   float blend=hybrid?(air?.15f:locomotion):(air?1:1-coil);
   Clip effect=active==null?null:clip(active);
-  float effectT=effect==null?0:Math.max(0,Math.min(effect.length,(age-("haki_punch".equals(active)?state.attackStart:state.start))*effect.length/duration));
+  float effectT=effect==null?0:automatic?Math.max(0,(age-state.attackStart)/20f):actionSeconds;
   String tag=active==null?"locomotion":active;
   if(!tag.equals(state.clip)){state.previousRot=state.lastRot;state.previousPos=state.lastPos;state.changed=age;state.clip=tag;}
   float fade=Math.max(0,Math.min(1,(age-state.changed)/5f));
@@ -131,7 +128,7 @@ final class ImportedKaidoModel {
    }
    if(!hybrid&&!air&&name.startsWith("body_")&&!name.equals("body_center")&&name.matches("body_[0-9]+")){rot=rot.clone();rot[0]*=.35f+.65f*coil;}
    if(hybrid&&air&&name.startsWith("leg_")){rot=rot.clone();rot[0]+=(name.endsWith("upper")?-12:18);}
-   if(effect!=null){Channels c=effect.tracks.get(name);if(c!=null){if(c.rot!=null)rot=effect.sample(name,effectT,true);if(c.pos!=null)pos=effect.sample(name,effectT,false);}}
+   if(effect!=null){rot=effect.sample(name,effectT,true);pos=effect.sample(name,effectT,false);}
    if(name.equals("head")&&effect==null){rot=rot.clone();rot[0]+=pitch*.35f;rot[1]-=Math.max(-45,Math.min(45,yaw))*.45f;}
    if(fade<1&&state.previousRot!=null){rot=mix(state.previousRot[b.index],rot,fade);pos=mix(state.previousPos[b.index],pos,fade);}
    rotations[b.index]=rot;positions[b.index]=pos;
@@ -139,9 +136,10 @@ final class ImportedKaidoModel {
   state.lastRot=rotations;state.lastPos=positions;
   for(Bone b:bones)resolve(b,transforms,rotations,positions,slim);
   float floor=hybrid?0:32;
-  if(!hybrid&&!air){float min=Float.MAX_VALUE;for(Bone b:bones)if(!b.name.startsWith("cloud"))for(Cube c:b.cubes)for(float[] p:c.vertices)min=Math.min(min,transforms[b.index].y(p));if(min!=Float.MAX_VALUE)floor=min;}
+  if(!hybrid&&!air&&effect==null){float min=Float.MAX_VALUE;for(Bone b:bones)if(!b.name.startsWith("cloud"))for(Cube c:b.cubes)for(float[] p:c.vertices)min=Math.min(min,transforms[b.index].y(p));if(min!=Float.MAX_VALUE)floor=min;}
   IVertexBuilder out=buffers.getBuffer(RenderType.entityCutoutNoCull(texture));
-  for(Bone b:bones)if(air||!b.name.startsWith("cloud"))for(Cube c:b.cubes)emit(stack,out,light,c,transforms[b.index],floor);
+  for(Bone b:bones)for(Cube c:b.cubes)emit(stack,out,b.name.startsWith("cloud")?15728880:light,c,transforms[b.index],floor);
+  if(active!=null)KaidoEffects.draw(stack,buffers,this,transforms,floor,active,effectT);
  }
  Mat resolve(Bone b,Mat[] mats,float[][] rot,float[][] pos,boolean slim){
   if(mats[b.index]!=null)return mats[b.index];float[] p=b.parent==null?ZERO:b.parent.pivot,a=rot[b.index],v=pos[b.index];float[] r={b.rotation[0]+a[0],b.rotation[1]+a[1],b.rotation[2]+a[2]};
@@ -155,10 +153,11 @@ final class ImportedKaidoModel {
     out.vertex(entry.pose(),p[0]/16,(p[1]-floor)/16,p[2]/16).color(255,255,255,255).uv(u,v).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(entry.normal(),normal[0],normal[1],normal[2]).endVertex();
    }}
  }
- void drawHand(MatrixStack stack,IRenderTypeBuffer buffers,int light,boolean left,boolean slim,float swing){
+ void drawHand(MatrixStack stack,IRenderTypeBuffer buffers,int light,boolean left,boolean slim,float swing,String action,float seconds){
   String name=hybrid?"arm_"+(left?"left":"right")+"_lower":"front_leg_"+(left?"left":"right")+"_lower";
   Bone base=named.get(name);if(base==null)return;IVertexBuilder out=buffers.getBuffer(RenderType.entityCutoutNoCull(texture));
   stack.pushPose();stack.scale(slim?.82f:1,1,1);stack.mulPose(Vector3f.XP.rotationDegrees(90+swing*25));
+  Clip c=clips.get(action);if(c!=null){float[] q=c.sample(name,seconds,true);stack.mulPose(Vector3f.ZP.rotationDegrees(q[2]*.35f));stack.mulPose(Vector3f.XP.rotationDegrees(q[0]*.45f));}
   drawHandBone(stack,out,light,base,Mat.transform(0,0,0,ZERO,1));stack.popPose();
  }
  void drawHandBone(MatrixStack stack,IVertexBuilder out,int light,Bone b,Mat m){

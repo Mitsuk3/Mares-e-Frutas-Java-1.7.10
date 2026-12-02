@@ -32,7 +32,8 @@ public final class FormHands{
   if(!giant&&e.getHand()!=Hand.MAIN_HAND){e.setCanceled(true);return;}
   int side=e.getHand()==Hand.MAIN_HAND?1:-1;if(mc.player.getMainArm()==HandSide.LEFT)side=-side;
   ImportedKaidoModel imported=f.startsWith("dragon")?ImportedKaidoModel.get(!giant):null;
-  if(imported!=null){MatrixStack ms=e.getMatrixStack();ms.pushPose();try{ms.translate(side*(giant?.78:.62),-(giant?.86:.70),-(giant?1.35:1.05));float s=giant?.92f:.75f;ms.scale(s,s,s);imported.drawHand(ms,e.getBuffers(),e.getLight(),side<0,slim,e.getSwingProgress());}finally{ms.popPose();}e.setCanceled(true);return;}
+  if(imported!=null){MatrixStack ms=e.getMatrixStack();ms.pushPose();try{ms.translate(side*(giant?.78:.62),-(giant?.86:.70),-(giant?1.35:1.05));float s=giant?.92f:.75f;ms.scale(s,s,s);OriginalFormRender.Pose pose=OriginalFormRender.STATES.get(mc.player.getUUID());String a=pose==null?"":pose.action;float t=pose==null?0:Math.max(0,(mc.player.tickCount-pose.actionStart)/20f);imported.drawHand(ms,e.getBuffers(),e.getLight(),side<0,slim,e.getSwingProgress(),a,t);}finally{ms.popPose();}e.setCanceled(true);return;}
+  if(f.startsWith("dragon"))return;
   String variant=slim?f.replace("_heavy","_alex_heavy"):f;
   ModelRenderer arm=MODELS.computeIfAbsent(variant,FormHands::make);
   MatrixStack m=e.getMatrixStack();m.pushPose();float swing=e.getSwingProgress();float bob=(float)Math.sin(mc.player.tickCount*.18)*.018f;

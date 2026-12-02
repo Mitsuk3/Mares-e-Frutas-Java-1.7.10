@@ -44,10 +44,11 @@ public final class NativeBar extends Ability {
     static final AbilityCore<NativeBar> DRAGON_WALK=make("Mares Azure Dragon Form",DragonTarget.ID,"dragon_walk",20,"Transform into a long azure dragon.");
     static final AbilityCore<NativeBar> DRAGON_HYBRID=make("Mares Azure Dragon Hybrid",DragonTarget.ID,"dragon_heavy",20,"Transform into the humanoid dragon hybrid.");
     static final AbilityCore<NativeBar> DRAGON_BREATH=make("Mares Dragon Flame Breath",DragonTarget.ID,"dragon_breath",160,"Animated flame beam with permitted block destruction.");
-    static final AbilityCore<NativeBar> DRAGON_FLIGHT=make("Mares Flame Cloud Flight",DragonTarget.ID,"dragon_flight",40,"Double tap jump to fly in dragon form.");
-    static final AbilityCore<NativeBar> DRAGON_DASH=make("Mares Cloud Dash",DragonTarget.ID,"dragon_dash",100,"A short aerial burst in dragon form.");
-    static final AbilityCore<NativeBar> DRAGON_ROAR=make("Mares Dragon Roar",DragonTarget.ID,"dragon_roar",220,"A magical roar that slows nearby hostile mobs.");
-    static final AbilityCore<NativeBar> DRAGON_SCALES=make("Mares Azure Scales",DragonTarget.ID,"dragon_scales",240,"Reinforce dragon scales temporarily.");
+    static final AbilityCore<NativeBar> DRAGON_FLIGHT=make("Mares Flame Cloud Flight",DragonTarget.ID,"dragon_flight",40,"Tatsumaki in dragon form; Daiitoku Raimei in hybrid form. Double tap jump to fly.");
+    static final AbilityCore<NativeBar> DRAGON_DASH=make("Mares Cloud Dash",DragonTarget.ID,"dragon_dash",100,"Kaifu in dragon form; Raimei Hakke in hybrid form.");
+    static final AbilityCore<NativeBar> DRAGON_ROAR=make("Mares Dragon Roar",DragonTarget.ID,"dragon_roar",220,"Conqueror Roar in dragon form; Haki Punch in hybrid form.");
+    static final AbilityCore<NativeBar> DRAGON_SCALES=make("Mares Azure Scales",DragonTarget.ID,"dragon_scales",240,"Kaen Daiko in dragon form; Kosanze Ragnaraku in hybrid form.");
+    static final AbilityCore<NativeBar> DRAGON_GUNDARI=make("Mares Gundari Ryuseigun",DragonTarget.ID,"dragon_gundari",140,"Hybrid-only repeating fictional energy attack with the original animation.");
     static final AbilityCore<NativeBar> TSUNAMI=make("Mares Tsunami","gura_gura_no_mi","gura_tsunami",500,"Raise a traveling giant tidal wave with modeled water and foam.");
     public static final AbilityCore<NativeBar> INSTANCE=THREADS;
     final String fruit,kind;
@@ -97,6 +98,7 @@ public final class NativeBar extends Ability {
         case "dragon_dash": return DragonPowers.dash(p);
         case "dragon_roar": return DragonPowers.roar(p);
         case "dragon_scales": return DragonPowers.scales(p);
+        case "dragon_gundari": return DragonPowers.gundari(p);
         default:return ExpansionPowers.apply(p,kind);
       }
     }

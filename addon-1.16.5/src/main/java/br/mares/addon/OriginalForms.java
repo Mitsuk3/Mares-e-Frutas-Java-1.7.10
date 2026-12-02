@@ -19,7 +19,7 @@ public final class OriginalForms {
  static final Set<String> VALID=new HashSet<>(Arrays.asList("beetle_walk","beetle_heavy","hornet_walk","hornet_heavy","dragon_walk","dragon_heavy"));
  static final DeferredRegister<SoundEvent> SOUNDS=DeferredRegister.create(ForgeRegistries.SOUND_EVENTS,Addon.ID);
  static final Map<String,RegistryObject<SoundEvent>> FX=new HashMap<>();
- static final SimpleChannel NET=NetworkRegistry.newSimpleChannel(new ResourceLocation(Addon.ID,"original_forms"),()->"6","6"::equals,"6"::equals);
+ static final SimpleChannel NET=NetworkRegistry.newSimpleChannel(new ResourceLocation(Addon.ID,"original_forms"),()->"7","7"::equals,"7"::equals);
  static void register(IEventBus bus){
   for(String id:new String[]{"transform","release","wings","shell","ability","dragon_roar","dragon_breath","dragon_shift","dragon_cloud"})FX.put(id,SOUNDS.register(id,()->new SoundEvent(new ResourceLocation(Addon.ID,id))));
   SOUNDS.register(bus);
@@ -42,9 +42,9 @@ public final class OriginalForms {
   String next=old.equals(form)?"":form;
   if(!FormPhysics.room(p,next)){Addon.tell(p,"Sem espaco para esta transformacao.");return false;}
   n.putString(KEY,next);n.putLong(KEY+"_since",p.level.getGameTime());FormPhysics.apply(p,next);n.remove("mares_rendered_form");n.remove("mares_rendered_at");
-  n.remove(DragonBeam.KEY);n.remove(DragonPowers.FLIGHT);n.remove(DragonPowers.ACT);n.remove(DragonPowers.UNTIL);sound(p,next.isEmpty()?"release":next.startsWith("dragon")?"dragon_shift":"transform");sync(p);Addon.tell(p,next.isEmpty()?"Forma normal":"Transformacao ativada: "+next);return true;
+  n.remove(DragonBeam.KEY);n.remove(DragonPowers.FLIGHT);n.remove(DragonPowers.ACT);n.remove(DragonPowers.UNTIL);n.remove(DragonPowers.START);sound(p,next.isEmpty()?"release":next.startsWith("dragon")?"dragon_shift":"transform");sync(p);Addon.tell(p,next.isEmpty()?"Forma normal":"Transformacao ativada: "+next);return true;
  }
- static void sync(ServerPlayerEntity p){NET.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(()->p),new State(p.getId(),p.getUUID(),p.getPersistentData().getString(KEY),p.getPersistentData().getLong(DragonPowers.UNTIL)>p.level.getGameTime()?p.getPersistentData().getString(DragonPowers.ACT):"",p.abilities.flying));}
+ static void sync(ServerPlayerEntity p){NET.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(()->p),new State(p.getId(),p.getUUID(),p.getPersistentData().getString(KEY),p.getPersistentData().getLong(DragonPowers.UNTIL)>p.level.getGameTime()?p.getPersistentData().getString(DragonPowers.ACT):"",p.abilities.flying,(int)Math.max(0,Math.min(200,p.level.getGameTime()-p.getPersistentData().getLong(DragonPowers.START)))));}
  @SubscribeEvent public void tick(TickEvent.PlayerTickEvent e){
   if(e.phase!=TickEvent.Phase.END||!(e.player instanceof ServerPlayerEntity))return;
   ServerPlayerEntity p=(ServerPlayerEntity)e.player;CompoundNBT n=p.getPersistentData();String f=n.getString(KEY);
@@ -52,7 +52,7 @@ public final class OriginalForms {
   if(n.contains("mares_silence_until")&&n.getLong("mares_silence_until")<=p.level.getGameTime()){n.remove("mares_silence_until");p.setSilent(false);}
   if(f.isEmpty()){n.remove(DragonPowers.FLIGHT);if(p.tickCount%20==0){FormPhysics.release(p);FormPhysics.attributes(p,"");}return;}
   if(!p.isAlive()||!authorized(p,f)||p.isInWater()){
-   n.remove(KEY);n.remove(DragonPowers.FLIGHT);n.remove(DragonPowers.ACT);n.remove(DragonPowers.UNTIL);FormPhysics.apply(p,"");sync(p);return;
+   n.remove(KEY);n.remove(DragonPowers.FLIGHT);n.remove(DragonPowers.ACT);n.remove(DragonPowers.UNTIL);n.remove(DragonPowers.START);FormPhysics.apply(p,"");sync(p);return;
   }
   if(FormPhysics.flyingForm(f)){FormPhysics.grant(p);if(p.abilities.flying)p.fallDistance=0;}
   if(f.startsWith("dragon"))DragonPowers.tick(p);
@@ -69,10 +69,10 @@ public final class OriginalForms {
   static void handle(Rendered m,Supplier<NetworkEvent.Context> supplier){NetworkEvent.Context c=supplier.get();ServerPlayerEntity p=c.getSender();if(p!=null)c.enqueueWork(()->{CompoundNBT n=p.getPersistentData();if(VALID.contains(m.form)&&m.form.equals(n.getString(KEY))&&authorized(p,m.form)){n.putString("mares_rendered_form",m.form);n.putLong("mares_rendered_at",p.level.getGameTime());}});c.setPacketHandled(true);}
  }
  static class State{
-  final int entity;final UUID uuid;final String form,action;final boolean flight;
-  State(int i,UUID u,String f,String a,boolean fly){entity=i;uuid=u;form=f;action=a;flight=fly;}
-  static void encode(State s,PacketBuffer b){b.writeInt(s.entity);b.writeUUID(s.uuid);b.writeUtf(s.form);b.writeUtf(s.action);b.writeBoolean(s.flight);}
-  static State decode(PacketBuffer b){return new State(b.readInt(),b.readUUID(),b.readUtf(64),b.readUtf(32),b.readBoolean());}
+  final int entity;final UUID uuid;final String form,action;final boolean flight;final int elapsed;
+  State(int i,UUID u,String f,String a,boolean fly,int t){entity=i;uuid=u;form=f;action=a;flight=fly;elapsed=t;}
+  static void encode(State s,PacketBuffer b){b.writeInt(s.entity);b.writeUUID(s.uuid);b.writeUtf(s.form);b.writeUtf(s.action);b.writeBoolean(s.flight);b.writeVarInt(s.elapsed);}
+  static State decode(PacketBuffer b){return new State(b.readInt(),b.readUUID(),b.readUtf(64),b.readUtf(32),b.readBoolean(),b.readVarInt());}
   static void handle(State s,Supplier<NetworkEvent.Context> supplier){
    NetworkEvent.Context c=supplier.get();
    if(c.getDirection().getReceptionSide().isClient())c.enqueueWork(()->DistExecutor.unsafeRunWhenOn(Dist.CLIENT,()->()->OriginalFormRender.accept(s)));

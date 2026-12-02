@@ -17,7 +17,7 @@ final class NewFruits {
   add("kibi_kibi_no_mi","Kibi Kibi no Mi",NativeBar.KIBI,NativeBar.KIBI_CARE);
   addZoan("mushi_mushi_no_mi_model_kabutomushi","Mushi Mushi no Mi, Model: Kabutomushi",NativeBar.BEETLE_WALK,NativeBar.BEETLE_HYBRID,NativeBar.BEETLE_SHELL);
   addZoan("mushi_mushi_no_mi_model_suzumebachi","Mushi Mushi no Mi, Model: Suzumebachi",NativeBar.HORNET_WALK,NativeBar.HORNET_HYBRID,NativeBar.HORNET_GLIDE);
-  if(!DragonTarget.NATIVE)addZoan(DragonTarget.ID,"Uo Uo no Mi, Model: Seiryu",NativeBar.DRAGON_WALK,NativeBar.DRAGON_HYBRID,NativeBar.DRAGON_BREATH,NativeBar.DRAGON_FLIGHT,NativeBar.DRAGON_DASH,NativeBar.DRAGON_ROAR,NativeBar.DRAGON_SCALES);
+  if(!DragonTarget.NATIVE)addZoan(DragonTarget.ID,"Uo Uo no Mi, Model: Seiryu",NativeBar.DRAGON_WALK,NativeBar.DRAGON_HYBRID,NativeBar.DRAGON_BREATH,NativeBar.DRAGON_FLIGHT,NativeBar.DRAGON_DASH,NativeBar.DRAGON_ROAR,NativeBar.DRAGON_SCALES,NativeBar.DRAGON_GUNDARI);
  }
  static void add(String id,String name,AbilityCore<?>... powers){
   Addon.ITEMS.register(id,()->new SharedTabFruit(name,FruitType.PARAMECIA,powers));
