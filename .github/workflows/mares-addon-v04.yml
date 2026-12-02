@@ -24,18 +24,21 @@ jobs:
           curl --fail --location --retry 2 'https://cursemaven.com/curse/maven/mine-mine-no-mi-78726/9108411/mine-mine-no-mi-78726-9108411.jar' -o /tmp/mm16.jar
           python3 addon-1.16.5/audit_native.py /tmp/mm16.jar
           python3 addon-1.16.5/check_new_fruits.py /tmp/mm16.jar
+          python3 addon-1.16.5/detect_dragon.py /tmp/mm16.jar
       - uses: actions/upload-artifact@v4
         with:
           name: Mares-Native-API-Audit
           path: |
             native-api.txt
             native-diff.json
+            dragon-target.json
       - name: Generate original ability icons
         run: python3 addon-1.16.5/generate_icons.py
       - name: Generate original textures and sound effects
         run: |
           command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
           python3 addon-1.16.5/generate_original.py
+          python3 addon-1.16.5/generate_dragon.py
       - name: Compile addon
         working-directory: addon-1.16.5
         run: gradle --no-daemon clean build
@@ -49,15 +52,15 @@ jobs:
               assert z.testzip() is None
               assert 'br/mares/addon/Addon.class' in z.namelist()
               assert 'br/mares/addon/NativeBar.class' in z.namelist()
-              assert all('br/mares/addon/'+c+'.class' in z.namelist() for c in ('NewFruits','Progress','Harbor','SailboatItem','SailRender','OriginalForms','OriginalFormRender','OriginalStructures'))
-              assert len([n for n in z.namelist() if n.startswith('assets/maresjava/textures/abilities/') and n.endswith('.png')]) == 21
-              assert len([n for n in z.namelist() if n.startswith('assets/maresjava/textures/forms/') and n.endswith('.png')]) == 4
-              assert len([n for n in z.namelist() if n.startswith('assets/maresjava/sounds/') and n.endswith('.ogg')]) == 5
+              assert all('br/mares/addon/'+c+'.class' in z.namelist() for c in ('NewFruits','Progress','Harbor','SailboatItem','SailRender','OriginalForms','OriginalFormRender','OriginalStructures','DragonTarget','DragonPowers','AzureDragonModel'))
+              assert len([n for n in z.namelist() if n.startswith('assets/maresjava/textures/abilities/') and n.endswith('.png')]) == 28
+              assert len([n for n in z.namelist() if n.startswith('assets/maresjava/textures/forms/') and n.endswith('.png')]) == 6
+              assert len([n for n in z.namelist() if n.startswith('assets/maresjava/sounds/') and n.endswith('.ogg')]) == 9
               assert not any(n.endswith('Addon$ThreadItem.class') for n in z.namelist())
               assert not any(n.startswith(('assets/mineminenomi/','xyz/pixelatedw/','br/mares/java/')) for n in z.namelist())
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: Mares-Addon-V070-original-content-alpha
+          name: Mares-Addon-V080-azure-dragon-alpha
           path: addon-1.16.5/build/libs/mares-addon-*.jar
           if-no-files-found: error

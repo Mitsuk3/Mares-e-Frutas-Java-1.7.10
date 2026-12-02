@@ -17,7 +17,8 @@ import net.minecraftforge.fml.common.Mod;
 public final class OriginalFormRender{
  static final Map<UUID,Pose> STATES=new HashMap<>();
  static final Map<String,Creature> MODELS=new HashMap<>();
- static class Pose{String form;int seen,start;Pose(String f,int t){form=f;seen=start=t;}}
+ static final Map<String,AzureDragonModel> DRAGONS=new HashMap<>();
+ static class Pose{String form,action="";boolean flight;int seen,start;Pose(String f,int t){form=f;seen=start=t;}}
  static void accept(OriginalForms.State s){
   Minecraft mc=Minecraft.getInstance();if(mc.level==null)return;
   net.minecraft.entity.Entity entity=mc.level.getEntity(s.entity);
@@ -25,6 +26,7 @@ public final class OriginalFormRender{
   if(!OriginalForms.VALID.contains(s.form)){STATES.remove(s.uuid);return;}
   Pose pose=STATES.get(s.uuid);
   if(pose==null||!pose.form.equals(s.form)||entity.tickCount<pose.seen)STATES.put(s.uuid,new Pose(s.form,entity.tickCount));else pose.seen=entity.tickCount;
+  Pose current=STATES.get(s.uuid);current.action=s.action;current.flight=s.flight;
  }
  @SubscribeEvent(priority=EventPriority.LOWEST)
  public static void render(RenderPlayerEvent.Pre e){
@@ -32,7 +34,7 @@ public final class OriginalFormRender{
   if(pose==null)return;
   if(p.tickCount<pose.seen||p.tickCount-pose.seen>80){STATES.remove(p.getUUID());return;}
   if(p.isInvisible())return;
-  Creature model=MODELS.computeIfAbsent(pose.form,Creature::new);
+  boolean dragon=pose.form.startsWith("dragon");
   float partial=e.getPartialRenderTick(),age=p.tickCount+partial;
   float motion=(float)Math.min(1,Math.hypot(p.getX()-p.xo,p.getZ()-p.zo)*5);
   float t=Math.max(0,Math.min(1,(age-pose.start)/10f));float scale=.65f+.35f*t*t*(3-2*t);
@@ -41,7 +43,9 @@ public final class OriginalFormRender{
    float yaw=p.yBodyRotO+(p.yBodyRot-p.yBodyRotO)*partial;
    m.mulPose(Vector3f.YP.rotationDegrees(180-yaw));m.scale(-scale,-scale,scale);m.translate(0,-1.5,0);
    ResourceLocation tex=new ResourceLocation(Addon.ID,"textures/forms/"+pose.form+".png");
-   model.draw(m,e.getBuffers().getBuffer(RenderType.entityCutoutNoCull(tex)),e.getLight(),age,motion,p.yHeadRot-yaw,p.xRot,!p.isOnGround());
+   IVertexBuilder buffer=e.getBuffers().getBuffer(RenderType.entityCutoutNoCull(tex));
+   if(dragon){AzureDragonModel model=DRAGONS.computeIfAbsent(pose.form,AzureDragonModel::new);model.draw(m,buffer,e.getLight(),age,motion,p.yHeadRot-yaw,p.xRot,pose.flight||!p.isOnGround(),pose.action,p.getAttackAnim(partial));}
+   else MODELS.computeIfAbsent(pose.form,Creature::new).draw(m,buffer,e.getLight(),age,motion,p.yHeadRot-yaw,p.xRot,!p.isOnGround());
   }finally{m.popPose();}
   e.setCanceled(true);
  }

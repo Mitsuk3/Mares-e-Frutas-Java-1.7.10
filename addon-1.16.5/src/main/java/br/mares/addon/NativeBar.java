@@ -41,6 +41,13 @@ public final class NativeBar extends Ability {
     static final AbilityCore<NativeBar> HORNET_WALK=make("Mares Hornet Fly Point","mushi_mushi_no_mi_model_suzumebachi","hornet_walk",20,"Toggle a winged hornet form.");
     static final AbilityCore<NativeBar> HORNET_HYBRID=make("Mares Hornet Heavy Point","mushi_mushi_no_mi_model_suzumebachi","hornet_heavy",20,"Toggle the hornet hybrid form.");
     static final AbilityCore<NativeBar> HORNET_GLIDE=make("Mares Hornet Glide","mushi_mushi_no_mi_model_suzumebachi","hornet_glide",100,"A controlled forward glide.");
+    static final AbilityCore<NativeBar> DRAGON_WALK=make("Mares Azure Dragon Form",DragonTarget.ID,"dragon_walk",20,"Transform into a long azure dragon.");
+    static final AbilityCore<NativeBar> DRAGON_HYBRID=make("Mares Azure Dragon Hybrid",DragonTarget.ID,"dragon_heavy",20,"Transform into the humanoid dragon hybrid.");
+    static final AbilityCore<NativeBar> DRAGON_BREATH=make("Mares Dragon Flame Breath",DragonTarget.ID,"dragon_breath",160,"A flame effect against nearby hostile mobs.");
+    static final AbilityCore<NativeBar> DRAGON_FLIGHT=make("Mares Flame Cloud Flight",DragonTarget.ID,"dragon_flight",40,"Toggle short controlled aerial travel in dragon form.");
+    static final AbilityCore<NativeBar> DRAGON_DASH=make("Mares Cloud Dash",DragonTarget.ID,"dragon_dash",100,"A short aerial burst in dragon form.");
+    static final AbilityCore<NativeBar> DRAGON_ROAR=make("Mares Dragon Roar",DragonTarget.ID,"dragon_roar",220,"A magical roar that slows nearby hostile mobs.");
+    static final AbilityCore<NativeBar> DRAGON_SCALES=make("Mares Azure Scales",DragonTarget.ID,"dragon_scales",240,"Reinforce dragon scales temporarily.");
     public static final AbilityCore<NativeBar> INSTANCE=THREADS;
     final String fruit,kind;
     final int cooldown;
@@ -81,6 +88,13 @@ public final class NativeBar extends Ability {
         case "hornet_walk": return OriginalForms.toggle(p,"hornet_walk");
         case "hornet_heavy": return OriginalForms.toggle(p,"hornet_heavy");
         case "hornet_glide": p.addEffect(new EffectInstance(Effects.SLOW_FALLING,100,0));p.setDeltaMovement(p.getLookAngle().scale(.8).add(0,.3,0));p.hurtMarked=true;OriginalForms.sound(p,"wings");return true;
+        case "dragon_walk": return OriginalForms.toggle(p,"dragon_walk");
+        case "dragon_heavy": return OriginalForms.toggle(p,"dragon_heavy");
+        case "dragon_breath": return DragonPowers.breath(p);
+        case "dragon_flight": return DragonPowers.flight(p);
+        case "dragon_dash": return DragonPowers.dash(p);
+        case "dragon_roar": return DragonPowers.roar(p);
+        case "dragon_scales": return DragonPowers.scales(p);
         default:return false;
       }
     }
