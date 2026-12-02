@@ -10,7 +10,7 @@ final class KaidoAssetIO{
   InputStream input=KaidoAssetIO.class.getResourceAsStream("/"+full);
   if(input!=null)return input;
   try{
-   Path file=ModList.get().getModFileById(Addon.ID).getFile().findResource(full.split("/"));
+   Path file=ModList.get().getModFileById(Addon.ID).getFile().findResource(full);
    if(Files.isRegularFile(file))return Files.newInputStream(file);
   }catch(RuntimeException|LinkageError ex){NativeBar.LOG.warn("Direct mod file access failed for {}",path,ex);}
   return Minecraft.getInstance().getResourceManager().getResource(new ResourceLocation(Addon.ID,path)).getInputStream();
