@@ -18,7 +18,7 @@ public final class OriginalFormRender{
  static final Map<UUID,Pose> STATES=new HashMap<>();
  static final Map<String,InsectZoanModel> MODELS=new HashMap<>();
  static final Map<String,AzureDragonModel> DRAGONS=new HashMap<>();
- static class Pose{String form,action="";boolean flight,reported;int seen,start,lastStep=-1;float gait,previousGait,walk,coil,previousCoil;Pose(String f,int t){form=f;seen=start=t;}}
+ static class Pose{String form,action="";boolean flight,reported;int seen,start,lastStep=-1;float gait,previousGait,walk,coil,previousCoil;final ImportedKaidoModel.Playback imported=new ImportedKaidoModel.Playback();Pose(String f,int t){form=f;seen=start=t;}}
  static void accept(OriginalForms.State s){
   Minecraft mc=Minecraft.getInstance();if(mc.level==null)return;
   net.minecraft.entity.Entity entity=mc.level.getEntity(s.entity);
@@ -47,13 +47,18 @@ public final class OriginalFormRender{
   MatrixStack m=e.getMatrixStack();m.pushPose();
   try{
    float yaw=p.yBodyRotO+(p.yBodyRot-p.yBodyRotO)*partial;
-   m.mulPose(Vector3f.YP.rotationDegrees(180-yaw));m.scale(-scale*size,-scale*size,scale*size);m.translate(0,-1.5,0);
+   m.mulPose(Vector3f.YP.rotationDegrees(180-yaw));
    boolean slim=pose.form.endsWith("heavy")&&p instanceof net.minecraft.client.entity.player.AbstractClientPlayerEntity&&"slim".equals(((net.minecraft.client.entity.player.AbstractClientPlayerEntity)p).getModelName());
+   ImportedKaidoModel imported=dragon?ImportedKaidoModel.get(pose.form.endsWith("heavy")):null;
+   if(imported!=null){float importedScale=scale*(pose.form.endsWith("heavy")?.78f:1f);m.scale(-importedScale,importedScale,importedScale);imported.draw(m,e.getBuffers(),e.getLight(),age,gait,motion,p.yHeadRot-yaw,p.xRot,pose.flight||!p.isOnGround(),pose.action,p.getAttackAnim(partial),pose.previousCoil+(pose.coil-pose.previousCoil)*partial,slim,pose.imported);}
+   else {
+   m.scale(-scale*size,-scale*size,scale*size);m.translate(0,-1.5,0);
    String variant=slim?pose.form.replace("_heavy","_alex_heavy"):pose.form;
    ResourceLocation tex=new ResourceLocation(Addon.ID,"textures/forms/"+variant+".png");
    IVertexBuilder buffer=e.getBuffers().getBuffer(RenderType.entityCutoutNoCull(tex));
    if(dragon){AzureDragonModel model=DRAGONS.computeIfAbsent(variant,AzureDragonModel::new);model.draw(m,buffer,e.getLight(),age,gait,motion,p.yHeadRot-yaw,p.xRot,pose.flight||!p.isOnGround(),pose.action,p.getAttackAnim(partial),pose.previousCoil+(pose.coil-pose.previousCoil)*partial);}
    else MODELS.computeIfAbsent(variant,InsectZoanModel::new).draw(m,buffer,e.getLight(),age,gait,motion,p.yHeadRot-yaw,p.xRot,pose.flight||!p.isOnGround(),p.getAttackAnim(partial));
+   }
   }finally{m.popPose();}
   e.setCanceled(true);
   Minecraft mc=Minecraft.getInstance();
