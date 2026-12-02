@@ -68,7 +68,7 @@ jobs:
                   assert len([k for k in d if k.startswith('ability.mineminenomi.mares_')]) == 28
               for name in ('buku_buku_no_mi','mira_mira_no_mi','fuku_fuku_no_mi','kibi_kibi_no_mi','mushi_mushi_no_mi_model_kabutomushi','mushi_mushi_no_mi_model_suzumebachi','uo_uo_no_mi_model_seiryu'):
                   assert 'assets/maresjava/textures/item/'+name+'.png' in z.namelist()
-              assert all('br/mares/addon/'+c+'.class' in z.namelist() for c in ('NewFruits','Progress','Harbor','SailboatItem','SailRender','OriginalForms','OriginalFormRender','OriginalStructures','DragonTarget','DragonPowers','AzureDragonModel','InsectZoanModel','FormPhysics','FormHands'))
+              assert all('br/mares/addon/'+c+'.class' in z.namelist() for c in ('NewFruits','Progress','Harbor','SailboatItem','SailRender','OriginalForms','OriginalFormRender','OriginalStructures','DragonTarget','DragonPowers','AzureDragonModel','InsectZoanModel','FormPhysics','FormHands','DragonBeam'))
               assert len([n for n in z.namelist() if n.startswith('assets/maresjava/textures/abilities/') and n.endswith('.png')]) == 28
               assert len([n for n in z.namelist() if n.startswith('assets/maresjava/textures/forms/') and n.endswith('.png')]) == 9
               assert len([n for n in z.namelist() if n.startswith('assets/maresjava/sounds/') and n.endswith('.ogg')]) == 9

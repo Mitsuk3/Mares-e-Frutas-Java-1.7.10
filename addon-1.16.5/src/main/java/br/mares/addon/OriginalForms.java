@@ -40,7 +40,7 @@ public final class OriginalForms {
   String next=old.equals(form)?"":form;
   if(!FormPhysics.room(p,next)){Addon.tell(p,"Sem espaco para esta transformacao.");return false;}
   n.putString(KEY,next);n.putLong(KEY+"_since",p.level.getGameTime());FormPhysics.apply(p,next);n.remove("mares_rendered_form");n.remove("mares_rendered_at");
-  n.remove(DragonPowers.FLIGHT);n.remove(DragonPowers.ACT);n.remove(DragonPowers.UNTIL);sound(p,next.isEmpty()?"release":next.startsWith("dragon")?"dragon_shift":"transform");sync(p);Addon.tell(p,next.isEmpty()?"Forma normal":"Transformacao ativada: "+next);return true;
+  n.remove(DragonBeam.KEY);n.remove(DragonPowers.FLIGHT);n.remove(DragonPowers.ACT);n.remove(DragonPowers.UNTIL);sound(p,next.isEmpty()?"release":next.startsWith("dragon")?"dragon_shift":"transform");sync(p);Addon.tell(p,next.isEmpty()?"Forma normal":"Transformacao ativada: "+next);return true;
  }
  static void sync(ServerPlayerEntity p){NET.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(()->p),new State(p.getId(),p.getUUID(),p.getPersistentData().getString(KEY),p.getPersistentData().getLong(DragonPowers.UNTIL)>p.level.getGameTime()?p.getPersistentData().getString(DragonPowers.ACT):"",p.abilities.flying));}
  @SubscribeEvent public void tick(TickEvent.PlayerTickEvent e){

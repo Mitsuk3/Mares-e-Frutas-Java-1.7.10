@@ -43,8 +43,8 @@ public final class NativeBar extends Ability {
     static final AbilityCore<NativeBar> HORNET_GLIDE=make("Mares Hornet Glide","mushi_mushi_no_mi_model_suzumebachi","hornet_glide",100,"A controlled forward glide.");
     static final AbilityCore<NativeBar> DRAGON_WALK=make("Mares Azure Dragon Form",DragonTarget.ID,"dragon_walk",20,"Transform into a long azure dragon.");
     static final AbilityCore<NativeBar> DRAGON_HYBRID=make("Mares Azure Dragon Hybrid",DragonTarget.ID,"dragon_heavy",20,"Transform into the humanoid dragon hybrid.");
-    static final AbilityCore<NativeBar> DRAGON_BREATH=make("Mares Dragon Flame Breath",DragonTarget.ID,"dragon_breath",160,"A flame effect against nearby hostile mobs.");
-    static final AbilityCore<NativeBar> DRAGON_FLIGHT=make("Mares Flame Cloud Flight",DragonTarget.ID,"dragon_flight",40,"Toggle short controlled aerial travel in dragon form.");
+    static final AbilityCore<NativeBar> DRAGON_BREATH=make("Mares Dragon Flame Breath",DragonTarget.ID,"dragon_breath",160,"Animated flame beam with permitted block destruction.");
+    static final AbilityCore<NativeBar> DRAGON_FLIGHT=make("Mares Flame Cloud Flight",DragonTarget.ID,"dragon_flight",40,"Double tap jump to fly in dragon form.");
     static final AbilityCore<NativeBar> DRAGON_DASH=make("Mares Cloud Dash",DragonTarget.ID,"dragon_dash",100,"A short aerial burst in dragon form.");
     static final AbilityCore<NativeBar> DRAGON_ROAR=make("Mares Dragon Roar",DragonTarget.ID,"dragon_roar",220,"A magical roar that slows nearby hostile mobs.");
     static final AbilityCore<NativeBar> DRAGON_SCALES=make("Mares Azure Scales",DragonTarget.ID,"dragon_scales",240,"Reinforce dragon scales temporarily.");
