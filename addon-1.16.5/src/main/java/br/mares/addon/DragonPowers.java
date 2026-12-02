@@ -7,6 +7,8 @@ import net.minecraft.particles.ParticleTypes;
 import net.minecraft.potion.*;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.math.vector.Vector3d;
+import net.minecraft.util.math.RayTraceContext;
+import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.world.server.ServerWorld;
 final class DragonPowers{
  static final String FLIGHT="mares_dragon_flight_until",ACT="mares_dragon_action",UNTIL="mares_dragon_action_until";
@@ -37,7 +39,7 @@ final class DragonPowers{
   if(!ready(p))return false;ServerWorld w=(ServerWorld)p.level;Vector3d start=p.getEyePosition(1),look=p.getLookAngle();
   for(int i=1;i<=16;i++){Vector3d point=start.add(look.scale(i*.5));w.sendParticles(ParticleTypes.FLAME,point.x,point.y,point.z,7,.12*i/5,.12*i/5,.12*i/5,.015);}
   for(LivingEntity mob:w.getEntitiesOfClass(LivingEntity.class,p.getBoundingBox().inflate(9),m->m instanceof IMob&&m.isAlive())){
-   Vector3d offset=mob.getBoundingBox().getCenter().subtract(start);double length=offset.length();if(length<=8&&length>.01&&look.dot(offset.normalize())>.87&&p.hasLineOfSight(mob))mob.hurt(DamageSource.playerAttack(p),Progress.awake(p,DragonTarget.ID)?9f:6f);
+   Vector3d offset=mob.getBoundingBox().getCenter().subtract(start);double length=offset.length();if(length<=8&&length>.01&&look.dot(offset.normalize())>.87&&w.clip(new RayTraceContext(start,mob.getBoundingBox().getCenter(),RayTraceContext.BlockMode.COLLIDER,RayTraceContext.FluidMode.NONE,p)).getType()==RayTraceResult.Type.MISS)mob.hurt(DamageSource.playerAttack(p),Progress.awake(p,DragonTarget.ID)?9f:6f);
   }
   OriginalForms.sound(p,"dragon_breath");action(p,"breath",24);return true;
  }
