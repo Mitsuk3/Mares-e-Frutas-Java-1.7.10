@@ -1,0 +1,51 @@
+name: Compilar Marés e Frutas (Forge 1.7.10)
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'Mares_Java_V02_Modelos_Fontes.zip'
+      - '.github/workflows/build.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [MaresJava, MaresSkins]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extrair fontes
+        run: |
+          test -f Mares_Java_V02_Modelos_Fontes.zip
+          unzip -q Mares_Java_V02_Modelos_Fontes.zip -d sources
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+      - name: Instalar Gradle
+        run: |
+          curl --fail --location --retry 3 https://services.gradle.org/distributions/gradle-4.4.1-bin.zip -o /tmp/gradle.zip
+          unzip -q /tmp/gradle.zip -d /tmp
+          echo /tmp/gradle-4.4.1/bin >> "$GITHUB_PATH"
+      - name: Compilar e reobfuscar
+        working-directory: sources/${{ matrix.project }}
+        run: |
+          gradle --no-daemon setupCIWorkspace --stacktrace
+          gradle --no-daemon build --stacktrace
+      - name: Verificar JAR
+        working-directory: sources/${{ matrix.project }}
+        run: |
+          mkdir -p ../../dist
+          find build/libs -maxdepth 1 -name '*.jar' ! -name '*-sources.jar' ! -name '*-dev.jar' -exec cp {} ../../dist/ \;
+          test -n "$(find ../../dist -name '*.jar' -print -quit)"
+          for f in ../../dist/*.jar; do
+            jar tf "$f" | grep '\.class$'
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.project }}-Forge-1.7.10
+          path: dist/*.jar
+          if-no-files-found: error
