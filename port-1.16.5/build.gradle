@@ -5,7 +5,7 @@ buildscript {
 apply plugin: 'net.minecraftforge.gradle'
 apply plugin: 'java'
 group = 'br.mares'
-version = '0.3.0-alpha'
+version = '0.3.1-bridge-alpha'
 archivesBaseName = 'maresjava-1.16.5'
 java.toolchain.languageVersion = JavaLanguageVersion.of(8)
 minecraft {

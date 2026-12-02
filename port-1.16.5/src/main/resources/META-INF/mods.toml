@@ -3,7 +3,7 @@ loaderVersion="[36,37)"
 license="All rights reserved"
 [[mods]]
 modId="maresjava"
-version="0.3.0-alpha"
+version="0.3.1-bridge-alpha"
 displayName="Mares e Frutas"
 description="Port experimental para Forge 1.16.5, com formas articuladas e animacao propria."
 [[dependencies.maresjava]]

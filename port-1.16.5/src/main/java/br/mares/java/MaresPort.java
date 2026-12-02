@@ -63,7 +63,7 @@ public class MaresPort {
         e.getDispatcher().register(net.minecraft.command.Commands.literal("marescompat").executes(c->{
             boolean found=ModList.get().isLoaded("mineminenomi");
             long count=ForgeRegistries.ITEMS.getKeys().stream().filter(k->k.getNamespace().equals("mineminenomi")).count();
-            c.getSource().sendSuccess(new StringTextComponent(found?"Mine Mine no Mi instalado; itens registrados: "+count:"Mine Mine no Mi opcional nao instalado."),false);
+            c.getSource().sendSuccess(new StringTextComponent(found?"Mine Mine no Mi instalado; itens registrados: "+count+"; aliases: "+NativeBridge.ALIASES.size():"Mine Mine no Mi opcional nao instalado."),false);
             return 1;
         }));
     }
@@ -78,12 +78,30 @@ public class MaresPort {
             CompoundNBT d=data(p);
             if(fruit){
                 if(!d.getString("fruit").isEmpty()){tell(p,"Voce ja possui uma fruta.");return ActionResult.fail(stack);}
+                Item nativeFruit=NativeBridge.fruit(key);
+                if(nativeFruit!=null){
+                    ItemStack replacement=new ItemStack(nativeFruit);
+                    if(stack.getCount()==1){
+                        tell(p,"Fruta convertida. Use a fruta nativa para obter seus poderes.");
+                        return ActionResult.success(replacement);
+                    }
+                    stack.shrink(1);
+                    if(!p.inventory.add(replacement))p.drop(replacement,false);
+                    tell(p,"Fruta convertida. Consuma a fruta nativa.");
+                    return ActionResult.success(stack);
+                }
                 d.putString("fruit",key);d.putInt("level",1);d.putInt("xp",0);
                 if(!p.abilities.instabuild)stack.shrink(1);
                 tell(p,Catalog.FRUITS.get(key).name);
                 return ActionResult.success(stack);
             }
             if(key.isEmpty()){d.putString("form","");d.putString("animation","");d.putInt("animTicks",0);sync(sp);return ActionResult.success(stack);}
+            int nativeResult=NativeBridge.activate(sp,key);
+            if(nativeResult!=0){
+                if(nativeResult<0)return ActionResult.fail(stack);
+                d.putString("form","");d.putString("animation","");d.putInt("animTicks",0);sync(sp);
+                return ActionResult.success(stack);
+            }
             Catalog.Skill s=Catalog.SKILLS.get(key);
             if(Catalog.FRUITS.containsKey(s.fruit)&&!s.fruit.equals(d.getString("fruit"))&&!p.abilities.instabuild){tell(p,"Fruta necessaria: "+s.fruit);return ActionResult.fail(stack);}
             if(s.level>Math.max(1,d.getInt("level"))&&!p.abilities.instabuild){tell(p,"Nivel necessario: "+s.level);return ActionResult.fail(stack);}

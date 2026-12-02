@@ -32,12 +32,22 @@ jobs:
           assert len(p)==1,p
           with zipfile.ZipFile(p[0]) as z:
               assert z.testzip() is None
-              for n in ['META-INF/mods.toml','br/mares/java/MaresPort.class','br/mares/java/ClientForms.class','br/mares/java/FormDefinitions.class','br/mares/java/Catalog.class']:
+              for n in ['META-INF/mods.toml','br/mares/java/MaresPort.class','br/mares/java/ClientForms.class','br/mares/java/FormDefinitions.class','br/mares/java/Catalog.class','br/mares/java/NativeBridge.class']:
                   assert n in z.namelist(),n
               assert len([n for n in z.namelist() if n.startswith('assets/maresjava/textures/forms/') and n.endswith('.png')])>=17
           PY
+      - name: Audit official native API and assets
+        continue-on-error: true
+        run: |
+          curl --fail --location --retry 2 'https://cursemaven.com/curse/maven/mine-mine-no-mi-78726/9108411/mine-mine-no-mi-78726-9108411.jar' -o /tmp/mm16.jar
+          python3 port-1.16.5/audit_native.py /tmp/mm16.jar
       - uses: actions/upload-artifact@v4
         with:
-          name: MaresJava-Forge-1.16.5-V03-alpha
+          name: native-compatibility-audit
+          path: native-audit.json
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MaresJava-Forge-1.16.5-V031-bridge-alpha
           path: port-1.16.5/build/libs/maresjava-*.jar
           if-no-files-found: error
