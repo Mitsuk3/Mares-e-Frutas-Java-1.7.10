@@ -26,6 +26,11 @@ for name in ['dragon_walk','dragon_heavy','dragon_alex_heavy']:
   elif mat==7:shade=20*math.cos(v*.2)
   return tuple(max(0,min(255,int(a+shade))) for a in base)+(255,)
  png(root/'textures/forms'/(name+'.png'),1024,1024,tex)
+def beamtex(x,y):
+ u=x/4;v=y/4;phase=math.sin(v*.8+u*.65)
+ base=(255,241,153) if u<16 else (244,100,22) if u<32 else (255,177,49)
+ return tuple(max(0,min(255,int(c+phase*12))) for c in base)+(255,)
+png(root/'textures/effects/dragon_beam.png',256,256,beamtex)
 def fruit(x,y):
  u,v=x/4,y/4;row=int(v/4);col=(u+(row%2)*2)%4;curve=v%4-abs(col-2)*.5
  shade=18*math.sin(u*.8)+12*math.cos(v*.7)-30*(abs(curve)<.4)

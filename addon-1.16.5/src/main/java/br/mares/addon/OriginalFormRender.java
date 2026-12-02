@@ -43,7 +43,7 @@ public final class OriginalFormRender{
   if(pose.lastStep!=p.tickCount){pose.lastStep=p.tickCount;pose.previousGait=pose.gait;pose.gait+=Math.min(distance,.9f)*5;pose.walk+=(Math.min(1,distance*5)-pose.walk)*.42f;}
   float gait=pose.previousGait+(pose.gait-pose.previousGait)*partial;float motion=pose.walk;
   float t=Math.max(0,Math.min(1,(age-pose.start)/12f));float scale=.65f+.35f*t*t*(3-2*t);
-  float size=dragon?(pose.form.endsWith("heavy")?1.25f:3.15f):1f;
+  float size=dragon?(pose.form.endsWith("heavy")?1.35f:4.5f):1f;
   MatrixStack m=e.getMatrixStack();m.pushPose();
   try{
    float yaw=p.yBodyRotO+(p.yBodyRot-p.yBodyRotO)*partial;

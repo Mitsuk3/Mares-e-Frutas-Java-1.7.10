@@ -26,7 +26,7 @@ final class InsectZoanModel {
     ModelRenderer arm=part(root,side*(slim?5:6),-5,0);
     int aw=slim?3:4;box(arm,primary,side<0?-aw:0,-1,-2.5f,aw,8,5);
     box(arm,hornet?BLACK:EDGE,side<0?-5:1,-2,-2,4,3,4);
-    ModelRenderer fore=part(arm,side*1.5f,6,0);
+    ModelRenderer fore=part(arm,side*aw/2f,6,0);
     box(fore,primary,slim?-1.5f:-2,0,-2,slim?3:4,7,4);
     box(fore,JOINT,-1.5f,6,-1.5f,3,2,3);
     for(int c=0;c<3;c++)box(fore,CLAW,-1.5f+c*1.2f,8,-2,1,2,2);
@@ -157,7 +157,7 @@ final class InsectZoanModel {
   for(int i=0;i<arms.size();i++){
    float swing=(float)Math.cos(gait+i*Math.PI)*move;
    arms.get(i).xRot=air?-.24f:swing*.64f-(i==0?attack*.9f:0);
-   arms.get(i).zRot=(i==0?-1:1)*.10f;
+   arms.get(i).zRot=(i==0?1:-1)*(air?.42f:.24f);forearms.get(i).zRot=(i==0?1:-1)*.10f;
    forearms.get(i).xRot=air?-.42f:-Math.max(0,swing)*.4f;
   }
   for(int i=0;i<antennae.size();i++){int side=i==0?-1:1;antennae.get(i).zRot=side*(.32f+.09f*(float)Math.sin(age*.21+i));antennae.get(i).xRot=.22f;antennaTips.get(i).xRot=.24f+.12f*(float)Math.sin(age*.26+i);mandibles.get(i).yRot=side*(.1f+.18f*attack+.04f*(float)Math.sin(age*.19));}

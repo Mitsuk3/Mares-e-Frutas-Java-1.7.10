@@ -5,7 +5,7 @@ buildscript {
 apply plugin: 'net.minecraftforge.gradle'
 apply plugin: 'java'
 group = 'br.mares'
-version = '0.8.5-all-zoan-physics-alpha'
+version = '0.8.6-pose-camera-beam-alpha'
 archivesBaseName = 'mares-addon-1.16.5'
 java.toolchain.languageVersion = JavaLanguageVersion.of(8)
 minecraft {

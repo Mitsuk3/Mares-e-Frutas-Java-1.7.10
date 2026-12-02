@@ -19,12 +19,13 @@ public final class OriginalForms {
  static final Set<String> VALID=new HashSet<>(Arrays.asList("beetle_walk","beetle_heavy","hornet_walk","hornet_heavy","dragon_walk","dragon_heavy"));
  static final DeferredRegister<SoundEvent> SOUNDS=DeferredRegister.create(ForgeRegistries.SOUND_EVENTS,Addon.ID);
  static final Map<String,RegistryObject<SoundEvent>> FX=new HashMap<>();
- static final SimpleChannel NET=NetworkRegistry.newSimpleChannel(new ResourceLocation(Addon.ID,"original_forms"),()->"4","4"::equals,"4"::equals);
+ static final SimpleChannel NET=NetworkRegistry.newSimpleChannel(new ResourceLocation(Addon.ID,"original_forms"),()->"5","5"::equals,"5"::equals);
  static void register(IEventBus bus){
   for(String id:new String[]{"transform","release","wings","shell","ability","dragon_roar","dragon_breath","dragon_shift","dragon_cloud"})FX.put(id,SOUNDS.register(id,()->new SoundEvent(new ResourceLocation(Addon.ID,id))));
   SOUNDS.register(bus);
   NET.registerMessage(0,State.class,State::encode,State::decode,State::handle);
   NET.registerMessage(1,Rendered.class,Rendered::encode,Rendered::decode,Rendered::handle);
+  NET.registerMessage(2,BeamVisual.class,BeamVisual::encode,BeamVisual::decode,BeamVisual::handle);
  }
  static void sound(ServerPlayerEntity p,String id){
   RegistryObject<SoundEvent> s=FX.get(id);if(s!=null&&s.isPresent())p.level.playSound(null,p.getX(),p.getY(),p.getZ(),s.get(),SoundCategory.PLAYERS,.65f,1f);

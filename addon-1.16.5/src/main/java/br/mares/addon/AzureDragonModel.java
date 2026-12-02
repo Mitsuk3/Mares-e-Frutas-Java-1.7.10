@@ -22,12 +22,12 @@ final class AzureDragonModel {
    box(root,GOLD,-6,9,-4.5f,12,2,2);box(root,GOLD,-2,9,-6,4,4,2);
    for(int side:new int[]{-1,1}){
     ModelRenderer shoulder=part(root,side*(slim?6:7),-5,0);
-    int aw=slim?4:5;box(shoulder,SCALE,side<0?-aw:0,-1,-3,aw,8,6);
+    int aw=slim?5:7;box(shoulder,SCALE,side<0?-aw:0,-1,-3.5f,aw,8,7);box(shoulder,TEAL,side<0?-aw:1,-2,-3,aw-1,3,6);
     box(shoulder,FIN,side<0?-6:1,-3,-1,5,3,5);
-    ModelRenderer fore=part(shoulder,side*2,7,0);
-    box(fore,TEAL,-2,0,-3,4,8,5);box(fore,GOLD,-2.5f,5,-3.5f,5,2,6);
-    box(fore,SCALE,-2,8,-2,4,3,4);
-    for(int c=0;c<3;c++)box(fore,CLAW,-1.8f+c*1.4f,10,-3,1,3,2);
+    ModelRenderer fore=part(shoulder,side*aw/2f,7,0);
+    int fw=slim?5:6;box(fore,TEAL,-fw/2f,0,-3,fw,8,6);box(fore,GOLD,-fw/2f,5,-3.4f,fw,2,7);
+    box(fore,SCALE,-fw/2f,8,-3,fw,3,6);
+    for(int c=0;c<4;c++)box(fore,CLAW,-fw/2f+.4f+c*(fw-1)/4f,10,-3,1,3,2);
     addLimb(shoulder,fore,side,0);
     ModelRenderer leg=part(root,side*3.3f,13,0);
     box(leg,CLOTH,-3,0,-3,6,6,6);
@@ -53,7 +53,7 @@ final class AzureDragonModel {
     neck.add(n);prev=n;
    }
    head=part(prev,0,-1,-6);
-   tail(root,0,0,7,18);
+   tail(root,0,0,7,26);
    for(int side:new int[]{-1,1})for(int row=0;row<2;row++){
     ModelRenderer parent=row==0?root:chain.get(3);
     ModelRenderer leg=part(parent,side*(row==0?5:4),1,row==0?-3:2);
@@ -65,9 +65,9 @@ final class AzureDragonModel {
   }
   // Broad, stepped face and articulated lower jaw.
   box(head,hybrid?14:SCALE,-5,-6,-5,10,9,8);
-  if(!hybrid){box(head,SNOUT,-4.5f,-2,-12,9,5,8);box(head,SNOUT,-3.5f,-1,-14,7,3,3);}else{box(head,14,-1,-2,-6,2,3,2);box(head,MANE,-4,1,-5,8,2,2);for(int side:new int[]{-1,1}){box(head,EYE,side<0?-3.6f:1.5f,-3.5f,-5.2f,2,1,1);box(head,MANE,side<0?-4:1,-4.5f,-5.3f,3,1,1);box(head,MANE,side<0?-5:3,0,-5,2,7,2);}}
+  if(!hybrid){box(head,SNOUT,-4.5f,-2,-12,9,5,8);box(head,SNOUT,-3.5f,-1,-14,7,3,3);}else{box(head,14,-1,-2,-6,2,3,2);box(head,SCALE,-5,-1,-4.5f,2,3,2);box(head,SCALE,3,-1,-4.5f,2,3,2);box(head,MANE,-5,-7,-5,10,3,8);box(head,MANE,-4,1,-5,8,2,2);for(int side:new int[]{-1,1}){box(head,EYE,side<0?-3.6f:1.5f,-3.5f,-5.2f,2,1,1);box(head,MANE,side<0?-4:1,-4.5f,-5.3f,3,1,1);box(head,MANE,side<0?-5:3,0,-5,2,7,2);}}
   box(head,MANE,-4,-7,-2,8,2,5);box(head,LIGHT,-3,-8,-1,6,2,3);
-  jaw=part(head,0,2,-5);if(!hybrid){box(jaw,BELLY,-4,0,-8,8,2,9);box(jaw,MOUTH,-3.5f,-.5f,-7,7,1,6);}else{box(jaw,14,-3,0,-1,6,2,2);box(jaw,MANE,-2,1,-1,4,3,2);}
+  jaw=part(head,0,2,-5);if(!hybrid){box(jaw,BELLY,-4,0,-8,8,2,9);box(jaw,MOUTH,-3.5f,-.5f,-7,7,1,6);}else{box(jaw,14,-3,0,-1,6,2,2);box(jaw,MANE,-2,1,-1,4,3,2);box(jaw,CLAW,-2,-.3f,-2,1,1,1);box(jaw,CLAW,1,-.3f,-2,1,1,1);}
   for(int side:new int[]{-1,1}){
    if(!hybrid){box(head,MANE,side<0?-5.3f:3.3f,-4.8f,-7,2,2,4);
    box(head,EYE,side<0?-5.5f:4.5f,-3.9f,-8,1,2,4);
@@ -103,7 +103,7 @@ final class AzureDragonModel {
  void tail(ModelRenderer parent,float x,float y,float z,int count){
   int len=hybrid?5:7;
   for(int i=0;i<count;i++){
-   int w=Math.max(3,(int)((hybrid?8:11)-(hybrid?.65f:.43f)*i));
+   int w=Math.max(3,(int)((hybrid?8:12)-(hybrid?.65f:.35f)*i));
    ModelRenderer seg=part(parent,i==0?x:0,i==0?y:0,i==0?z:len);
    box(seg,SCALE,-w/2f,-w/2f,0,w,w,len+1);
    box(seg,BELLY,-w/3f,w/2f-1,0,Math.max(2,w*2/3),2,len);
@@ -136,8 +136,9 @@ final class AzureDragonModel {
    ModelRenderer limb=limbs.get(i),knee=knees.get(i);int side=limbSide.get(i),kind=limbKind.get(i);
    float swing=(float)Math.cos(gait+(side==1?Math.PI:0)+(kind==0||kind==3?Math.PI:0))*move;
    limb.xRot=air?(hybrid?-.12f:.22f):swing*(hybrid?.65f:.40f);
-   limb.zRot=air?side*.18f:(hybrid&&kind==0?side*.08f:0);
+   limb.zRot=hybrid&&kind==0?-side*(air?.43f:.23f+.04f*move):air?side*.18f:0;
    knee.xRot=air?(kind==0?-.25f:.36f):kind==0?-.10f-Math.max(0,swing)*.20f:Math.max(0,-swing)*.58f;
+   knee.zRot=hybrid&&kind==0?-side*.12f:0;
    if(hybrid&&kind==0&&side==-1)limb.xRot-=attack*1.1f;
   }
   for(int i=0;i<whiskers.size();i++)whiskers.get(i).yRot=(i==0?-1:1)*(.18f+.12f*(float)Math.sin(age*.21));
