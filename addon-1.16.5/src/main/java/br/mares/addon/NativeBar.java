@@ -27,6 +27,14 @@ public final class NativeBar extends Ability {
     static final AbilityCore<NativeBar> SMOKE=make("Mares Smoke Veil","moku_moku_no_mi","smoke_veil",200,"Create a short-lived smoke veil and movement boost.");
     static final AbilityCore<NativeBar> PHOENIX=make("Mares Blue Flame Recovery","tori_tori_no_mi_model_phoenix","blue_recovery",400,"Recover health with blue-flame visual effects.");
     static final AbilityCore<NativeBar> BARRIER=make("Mares Barrier Shelter","bari_bari_no_mi","barrier_shelter",280,"A short defensive shield with a ring of particles.");
+    static final AbilityCore<NativeBar> BUKU=make("Mares Book Study","buku_buku_no_mi","book_study",160,"Study and reveal nearby creatures for a short time.");
+    static final AbilityCore<NativeBar> BUKU_REST=make("Mares Book Refuge","buku_buku_no_mi","book_refuge",280,"Temporary regeneration and resistance while resting.");
+    static final AbilityCore<NativeBar> MIRA=make("Mares Mirror Reflection","mira_mira_no_mi","mirror_reflection",220,"Reflective defensive stance.");
+    static final AbilityCore<NativeBar> MIRA_VEIL=make("Mares Mirror Veil","mira_mira_no_mi","mirror_veil",240,"Brief optical disguise.");
+    static final AbilityCore<NativeBar> FUKU=make("Mares Clothing Warmth","fuku_fuku_no_mi","clothing_warmth",200,"Temporary protective outfit effect.");
+    static final AbilityCore<NativeBar> FUKU_LIGHT=make("Mares Light Outfit","fuku_fuku_no_mi","light_outfit",180,"Light clothing grants a movement boost.");
+    static final AbilityCore<NativeBar> KIBI=make("Mares Animal Harmony","kibi_kibi_no_mi","animal_harmony",200,"Calm nearby animals and briefly guide them.");
+    static final AbilityCore<NativeBar> KIBI_CARE=make("Mares Animal Care","kibi_kibi_no_mi","animal_care",240,"Recover health of nearby animals.");
     public static final AbilityCore<NativeBar> INSTANCE=THREADS;
     final String fruit,kind;
     final int cooldown;
@@ -42,7 +50,7 @@ public final class NativeBar extends Ability {
         if(!(entity instanceof ServerPlayerEntity))return;
         ServerPlayerEntity p=(ServerPlayerEntity)entity;
         if(!fruit.equals(NativeFruit.id(p))){Addon.tell(p,"Fruta nativa necessaria.");return;}
-        if(apply(p))this.cooldownComponent.startCooldown(entity,cooldown);
+        if(apply(p)){this.cooldownComponent.startCooldown(entity,cooldown);Progress.record(p,fruit);if(Progress.awake(p,fruit)){p.addEffect(new EffectInstance(Effects.MOVEMENT_SPEED,40,0));ring(p,ParticleTypes.ENCHANT,1.7);}}
     }
     boolean apply(ServerPlayerEntity p){
       switch(kind){
@@ -53,6 +61,14 @@ public final class NativeBar extends Ability {
         case "smoke_veil": p.addEffect(new EffectInstance(Effects.MOVEMENT_SPEED,60,0));ring(p,ParticleTypes.LARGE_SMOKE,2.3);ring(p,ParticleTypes.CAMPFIRE_COSY_SMOKE,1.1);return true;
         case "blue_recovery": p.addEffect(new EffectInstance(Effects.REGENERATION,100,1));ring(p,ParticleTypes.SOUL_FIRE_FLAME,1.5);return true;
         case "barrier_shelter": p.addEffect(new EffectInstance(Effects.DAMAGE_RESISTANCE,100,1));ring(p,ParticleTypes.END_ROD,2.0);return true;
+        case "book_study": for(LivingEntity x:p.level.getEntitiesOfClass(LivingEntity.class,p.getBoundingBox().inflate(12),x->x!=p&&x.isAlive()))x.addEffect(new EffectInstance(Effects.GLOWING,80,0));ring(p,ParticleTypes.ENCHANT,1.4);return true;
+        case "book_refuge": p.addEffect(new EffectInstance(Effects.REGENERATION,80,0));p.addEffect(new EffectInstance(Effects.DAMAGE_RESISTANCE,80,0));ring(p,ParticleTypes.ENCHANT,1.2);return true;
+        case "mirror_reflection": p.addEffect(new EffectInstance(Effects.DAMAGE_RESISTANCE,100,1));ring(p,ParticleTypes.END_ROD,1.5);return true;
+        case "mirror_veil": p.addEffect(new EffectInstance(Effects.INVISIBILITY,100,0));ring(p,ParticleTypes.END_ROD,.8);return true;
+        case "clothing_warmth": p.addEffect(new EffectInstance(Effects.FIRE_RESISTANCE,160,0));ring(p,ParticleTypes.CLOUD,1);return true;
+        case "light_outfit": p.addEffect(new EffectInstance(Effects.MOVEMENT_SPEED,140,1));p.addEffect(new EffectInstance(Effects.SLOW_FALLING,80,0));ring(p,ParticleTypes.CLOUD,1);return true;
+        case "animal_harmony": return CreatureCompat.useFromBar(p);
+        case "animal_care": for(net.minecraft.entity.passive.AnimalEntity x:p.level.getEntitiesOfClass(net.minecraft.entity.passive.AnimalEntity.class,p.getBoundingBox().inflate(8),x->x.isAlive()))x.heal(3);ring(p,ParticleTypes.HEART,2);return true;
         default:return false;
       }
     }
@@ -64,7 +80,9 @@ public final class NativeBar extends Ability {
     static void setup(FMLCommonSetupEvent e){e.enqueueWork(NativeBar::attach);}
     static void attach(){
       for(Map.Entry<String,List<AbilityCore<NativeBar>>> entry:ATTACH.entrySet()){
-        Item item=ForgeRegistries.ITEMS.getValue(new ResourceLocation("mineminenomi",entry.getKey()));
+        ResourceLocation id=new ResourceLocation("mineminenomi",entry.getKey());
+        if(!ForgeRegistries.ITEMS.containsKey(id))id=new ResourceLocation(Addon.ID,entry.getKey());
+        Item item=ForgeRegistries.ITEMS.getValue(id);
         if(!(item instanceof AkumaNoMiItem)){LOG.warn("Native fruit unavailable: "+entry.getKey());continue;}
         AkumaNoMiItem fruit=(AkumaNoMiItem)item;
         AbilityCore<?>[] current=fruit.getAbilities();

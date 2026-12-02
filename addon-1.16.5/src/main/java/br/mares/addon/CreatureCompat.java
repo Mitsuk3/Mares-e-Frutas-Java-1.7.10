@@ -42,7 +42,7 @@ final class CreatureCompat {
     static final Map<UUID,Session> sessions=new HashMap<>();
     static final Map<UUID,UUID> owners=new HashMap<>();
     static boolean allowed(ServerPlayerEntity p){
-        return "ito_ito_no_mi".equals(NativeFruit.id(p));
+        String id=NativeFruit.id(p);return "ito_ito_no_mi".equals(id)||"kibi_kibi_no_mi".equals(id);
     }
     static boolean mca(Entity e){
         ResourceLocation id=e.getType().getRegistryName();
@@ -68,7 +68,7 @@ final class CreatureCompat {
         if(s!=null)for(UUID id:new ArrayList<>(s.links.keySet()))release(p.getUUID(),s,id);
     }
     static boolean air(ServerPlayerEntity p){
-        if(!allowed(p)){Addon.tell(p,"Ito Ito no Mi necessaria.");return false;}
+        if(!allowed(p)){Addon.tell(p,"Ito Ito ou Kibi Kibi necessaria.");return false;}
         Session s=sessions.get(p.getUUID());
         if(s==null||s.links.isEmpty()){Addon.tell(p,"Use Parasite em um animal.");return false;}
         if(p.isShiftKeyDown()){s.cycle();Addon.tell(p,"Selecionado: "+s.current().animal.getName().getString());}
@@ -92,7 +92,7 @@ final class CreatureCompat {
     }
     // Called by the native Mine Mine no Mi ability, not an inventory item.
     static boolean useFromBar(ServerPlayerEntity p){
-        if(!allowed(p)){Addon.tell(p,"Ito Ito no Mi necessaria.");return false;}
+        if(!allowed(p)){Addon.tell(p,"Ito Ito ou Kibi Kibi necessaria.");return false;}
         Vector3d start=p.getEyePosition(1),end=start.add(p.getLookAngle().scale(RANGE));
         net.minecraft.util.math.RayTraceResult block=p.pick(RANGE,1,false);
         double limit=block.getType()==net.minecraft.util.math.RayTraceResult.Type.BLOCK?start.distanceToSqr(block.getLocation()):RANGE*RANGE;

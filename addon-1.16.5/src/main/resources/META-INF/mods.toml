@@ -3,7 +3,7 @@ loaderVersion="[36,37)"
 license="All rights reserved"
 [[mods]]
 modId="maresjava"
-version="0.4.2-native-expansion-alpha"
+version="0.5.0-expansion-alpha"
 displayName="Mares e Frutas - Complemento"
 description="Complemento experimental com habilidades nativas e modelos de itens."
 [[dependencies.maresjava]]

@@ -22,12 +22,12 @@ public final class Addon {
 
  static final RegistryObject<Item> TRAINING=ITEMS.register("npc_training",()->new Item(new Item.Properties().stacksTo(1).tab(ItemGroup.TAB_MISC)));
  static final RegistryObject<Item> LEGACY=ITEMS.register("legacy_token",LegacyItem::new);
- public Addon(){IEventBus bus=FMLJavaModLoadingContext.get().getModEventBus();ITEMS.register(bus);NativeBar.register();bus.addListener(NativeBar::setup);bus.addGenericListener(Item.class,this::missingItems);MinecraftForge.EVENT_BUS.register(this);MinecraftForge.EVENT_BUS.register(new CreatureCompat());}
+ public Addon(){IEventBus bus=FMLJavaModLoadingContext.get().getModEventBus();NewFruits.register();ITEMS.register(bus);NativeBar.register();bus.addListener(NativeBar::setup);bus.addGenericListener(Item.class,this::missingItems);MinecraftForge.EVENT_BUS.register(this);MinecraftForge.EVENT_BUS.register(new CreatureCompat());MinecraftForge.EVENT_BUS.register(new Progress());MinecraftForge.EVENT_BUS.register(new Harbor());}
  void missingItems(RegistryEvent.MissingMappings<Item> e){for(RegistryEvent.MissingMappings.Mapping<Item> m:e.getMappings(ID))m.remap(LEGACY.get());}
  static void tell(PlayerEntity p,String s){p.displayClientMessage(new StringTextComponent(s),true);}
  static void chat(PlayerEntity p,String s){p.sendMessage(new StringTextComponent(s),p.getUUID());}
  @SubscribeEvent public void commands(RegisterCommandsEvent e){e.getDispatcher().register(Commands.literal("mares")
- .then(Commands.literal("status").executes(c->{ServerPlayerEntity p=c.getSource().getPlayerOrException();chat(p,NativeFruit.status(p));chat(p,"Frutas registradas: "+NativeFruit.fruits().size());chat(p,"Habilidades Mares anexadas: "+NativeBar.ATTACHED.size());return 1;}))
+ .then(Commands.literal("status").executes(c->{ServerPlayerEntity p=c.getSource().getPlayerOrException();chat(p,NativeFruit.status(p));chat(p,"Frutas registradas: "+NativeFruit.fruits().size());chat(p,"Habilidades Mares anexadas: "+NativeBar.ATTACHED.size());chat(p,Progress.status(p));return 1;}))
  .then(Commands.literal("frutas").executes(c->page(c.getSource().getPlayerOrException(),1)).then(Commands.argument("pagina",IntegerArgumentType.integer(1)).executes(c->page(c.getSource().getPlayerOrException(),IntegerArgumentType.getInteger(c,"pagina")))))
  .then(Commands.literal("liberar").executes(c->{CreatureCompat.clear(c.getSource().getPlayerOrException());return 1;})));}
  static int page(ServerPlayerEntity p,int n){List<String> list=new ArrayList<>(NativeFruit.fruits());int max=Math.max(1,(list.size()+11)/12);if(n>max){chat(p,"Pagina inexistente.");return 0;}chat(p,"Frutas registradas: "+list.size()+" | "+n+"/"+max);for(int i=(n-1)*12;i<Math.min(n*12,list.size());i++)chat(p,list.get(i));return 1;}
