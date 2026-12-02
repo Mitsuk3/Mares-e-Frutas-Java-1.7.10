@@ -41,9 +41,6 @@ final class CreatureCompat {
     }
     static final Map<UUID,Session> sessions=new HashMap<>();
     static final Map<UUID,UUID> owners=new HashMap<>();
-    static boolean tool(ItemStack stack){
-        return stack.getItem()==Addon.THREAD.get();
-    }
     static boolean allowed(ServerPlayerEntity p){
         return "ito_ito_no_mi".equals(NativeFruit.id(p));
     }
@@ -84,24 +81,6 @@ final class CreatureCompat {
         if(!(e.getPlayer() instanceof ServerPlayerEntity))return;
         ServerPlayerEntity p=(ServerPlayerEntity)e.getPlayer();
         ItemStack stack=e.getItemStack();Entity target=e.getTarget();
-        if(tool(stack)&&target instanceof AnimalEntity){
-            e.setCanceled(true);e.setCancellationResult(ActionResultType.SUCCESS);
-            if(!allowed(p)){Addon.tell(p,"Ito Ito no Mi necessaria.");return;}
-            AnimalEntity a=(AnimalEntity)target;
-            if(!canTarget(p,a)){Addon.tell(p,"Animal indisponivel.");return;}
-            Session s=sessions.computeIfAbsent(p.getUUID(),u->new Session());
-            UUID id=a.getUUID();
-            if(s.links.containsKey(id)){
-                if(p.isShiftKeyDown()){release(p.getUUID(),s,id);Addon.tell(p,"Animal liberado.");}
-                else {s.selected=id;Addon.tell(p,"Animal selecionado.");}
-            }else{
-                if(s.links.size()>=MAX){Addon.tell(p,"Limite de quatro animais.");return;}
-                s.links.put(id,new Link(a));owners.put(id,p.getUUID());s.selected=id;
-                Addon.tell(p,"Parasite conectado: "+a.getName().getString());
-            }
-            p.swing(e.getHand(),true);
-            return;
-        }
         if(!mca(target)||!p.isShiftKeyDown()||stack.getItem()!=Addon.TRAINING.get())return;
         e.setCanceled(true);e.setCancellationResult(ActionResultType.SUCCESS);
         String fruit=NativeFruit.id(p);
@@ -111,19 +90,39 @@ final class CreatureCompat {
         p.swing(e.getHand(),true);
         Addon.tell(p,"Treinamento registrado, sem conceder fruta.");
     }
-    @SubscribeEvent(priority=EventPriority.HIGHEST)
-    public void move(PlayerInteractEvent.RightClickBlock e){
-        if(!(e.getPlayer() instanceof ServerPlayerEntity)||!tool(e.getItemStack()))return;
-        ServerPlayerEntity p=(ServerPlayerEntity)e.getPlayer();
-        if(!allowed(p))return;
+    // Called by the native Mine Mine no Mi ability, not an inventory item.
+    static boolean useFromBar(ServerPlayerEntity p){
+        if(!allowed(p)){Addon.tell(p,"Ito Ito no Mi necessaria.");return false;}
+        Vector3d start=p.getEyePosition(1),end=start.add(p.getLookAngle().scale(RANGE));
+        net.minecraft.util.math.RayTraceResult block=p.pick(RANGE,1,false);
+        double limit=block.getType()==net.minecraft.util.math.RayTraceResult.Type.BLOCK?start.distanceToSqr(block.getLocation()):RANGE*RANGE;
+        AnimalEntity closest=null;
+        for(AnimalEntity a:p.level.getEntitiesOfClass(AnimalEntity.class,p.getBoundingBox().inflate(RANGE),x->canTarget(p,x))){
+            java.util.Optional<Vector3d> hit=a.getBoundingBox().inflate(.2).clip(start,end);
+            if(hit.isPresent()&&start.distanceToSqr(hit.get())<limit){limit=start.distanceToSqr(hit.get());closest=a;}
+        }
+        if(closest!=null){
+            Session s=sessions.computeIfAbsent(p.getUUID(),u->new Session());
+            UUID id=closest.getUUID();
+            if(s.links.containsKey(id)){
+                if(p.isShiftKeyDown()){release(p.getUUID(),s,id);Addon.tell(p,"Animal liberado.");}
+                else {s.selected=id;Addon.tell(p,"Animal selecionado.");}
+            }else{
+                if(p.isShiftKeyDown())return false;
+                if(s.links.size()>=MAX){Addon.tell(p,"Limite de quatro animais.");return false;}
+                s.links.put(id,new Link(closest));owners.put(id,p.getUUID());s.selected=id;
+                Addon.tell(p,"Parasite conectado: "+closest.getName().getString());
+            }
+            p.swing(net.minecraft.util.Hand.MAIN_HAND,true);
+            return true;
+        }
         Session s=sessions.get(p.getUUID());
-        if(s==null||s.current()==null)return;
-        Link l=s.current();
-        Vector3d dest=Vector3d.atBottomCenterOf(e.getPos().relative(e.getFace()));
-        if(dest.distanceTo(p.position())>RANGE)return;
-        l.mode=Mode.MOVE;l.destination=dest;
-        e.setCanceled(true);e.setCancellationResult(ActionResultType.SUCCESS);
-        p.swing(e.getHand(),true);Addon.tell(p,"Destino marcado.");
+        if(!p.isShiftKeyDown()&&s!=null&&s.current()!=null&&block.getType()==net.minecraft.util.math.RayTraceResult.Type.BLOCK){
+            net.minecraft.util.math.BlockRayTraceResult hit=(net.minecraft.util.math.BlockRayTraceResult)block;
+            Link l=s.current();l.mode=Mode.MOVE;l.destination=Vector3d.atBottomCenterOf(hit.getBlockPos().relative(hit.getDirection()));
+            Addon.tell(p,"Destino marcado.");p.swing(net.minecraft.util.Hand.MAIN_HAND,true);return true;
+        }
+        return air(p);
     }
     @SubscribeEvent public void tick(TickEvent.PlayerTickEvent e){
         if(e.phase!=TickEvent.Phase.END||!(e.player instanceof ServerPlayerEntity))return;

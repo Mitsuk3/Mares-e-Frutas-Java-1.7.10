@@ -5,7 +5,7 @@ buildscript {
 apply plugin: 'net.minecraftforge.gradle'
 apply plugin: 'java'
 group = 'br.mares'
-version = '0.4.0-rebuild-alpha'
+version = '0.4.1-native-bar-alpha'
 archivesBaseName = 'mares-addon-1.16.5'
 java.toolchain.languageVersion = JavaLanguageVersion.of(8)
 minecraft {
@@ -17,6 +17,7 @@ repositories {
 }
 dependencies {
     minecraft 'net.minecraftforge:forge:1.16.5-36.2.39'
+    implementation fg.deobf('curse.maven:mine-mine-no-mi-78726:9108411')
 }
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 jar.finalizedBy('reobfJar')

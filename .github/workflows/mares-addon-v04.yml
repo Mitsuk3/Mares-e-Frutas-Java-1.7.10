@@ -19,6 +19,16 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '7.6.4'
+      - name: Verify native 1.16.5 API and identify missing skills
+        run: |
+          curl --fail --location --retry 2 'https://cursemaven.com/curse/maven/mine-mine-no-mi-78726/9108411/mine-mine-no-mi-78726-9108411.jar' -o /tmp/mm16.jar
+          python3 addon-1.16.5/audit_native.py /tmp/mm16.jar
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Mares-Native-API-Audit
+          path: |
+            native-api.txt
+            native-diff.json
       - name: Compile addon
         working-directory: addon-1.16.5
         run: gradle --no-daemon clean build
@@ -31,10 +41,12 @@ jobs:
           with zipfile.ZipFile(p[0]) as z:
               assert z.testzip() is None
               assert 'br/mares/addon/Addon.class' in z.namelist()
+              assert 'br/mares/addon/NativeBar.class' in z.namelist()
+              assert not any(n.endswith('Addon$ThreadItem.class') for n in z.namelist())
               assert not any(n.startswith(('assets/mineminenomi/','xyz/pixelatedw/','br/mares/java/')) for n in z.namelist())
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: Mares-Addon-V04-alpha
+          name: Mares-Addon-V041-native-bar-alpha
           path: addon-1.16.5/build/libs/mares-addon-*.jar
           if-no-files-found: error
