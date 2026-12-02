@@ -33,11 +33,12 @@ public final class OriginalForms {
   return VALID.contains(form)&&expected.equals(NativeFruit.id(p));
  }
  static boolean toggle(ServerPlayerEntity p,String form){
-  if(!authorized(p,form))return false;
+  if(!authorized(p,form)){Addon.tell(p,"Fruta incompativel com esta forma.");return false;}
+  if(p.isInWater()){Addon.tell(p,"Saia da agua para se transformar.");return false;}
   CompoundNBT n=p.getPersistentData();String old=n.getString(KEY);
   String next=old.equals(form)?"":form;
   n.putString(KEY,next);n.putLong(KEY+"_since",p.level.getGameTime());
-  n.remove(DragonPowers.FLIGHT);n.remove(DragonPowers.ACT);n.remove(DragonPowers.UNTIL);sound(p,next.isEmpty()?"release":next.startsWith("dragon")?"dragon_shift":"transform");sync(p);return true;
+  n.remove(DragonPowers.FLIGHT);n.remove(DragonPowers.ACT);n.remove(DragonPowers.UNTIL);sound(p,next.isEmpty()?"release":next.startsWith("dragon")?"dragon_shift":"transform");sync(p);Addon.tell(p,next.isEmpty()?"Forma normal":"Transformacao ativada: "+next);return true;
  }
  static void sync(ServerPlayerEntity p){NET.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(()->p),new State(p.getId(),p.getUUID(),p.getPersistentData().getString(KEY),p.getPersistentData().getLong(DragonPowers.UNTIL)>p.level.getGameTime()?p.getPersistentData().getString(DragonPowers.ACT):"",p.getPersistentData().getLong(DragonPowers.FLIGHT)>p.level.getGameTime()));}
  @SubscribeEvent public void tick(TickEvent.PlayerTickEvent e){

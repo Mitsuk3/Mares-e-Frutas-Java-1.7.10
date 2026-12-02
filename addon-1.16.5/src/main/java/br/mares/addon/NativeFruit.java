@@ -9,8 +9,23 @@ import xyz.pixelatedw.mineminenomi.data.entity.devilfruit.IDevilFruit;
 import xyz.pixelatedw.mineminenomi.items.AkumaNoMiItem;
 final class NativeFruit {
  static String id(LivingEntity e){
-  try{IDevilFruit d=DevilFruitCapability.get(e);if(d==null||!d.hasAnyDevilFruit())return "";return d.getDevilFruit().map(ResourceLocation::getPath).orElse("");}
-  catch(RuntimeException|LinkageError ex){return "";}
+  try{
+   IDevilFruit d=DevilFruitCapability.get(e);if(d==null||!d.hasAnyDevilFruit())return "";
+   Optional<ResourceLocation> raw=d.getDevilFruit();
+   if(raw.isPresent()){
+    ResourceLocation key=raw.get();Item registered=ForgeRegistries.ITEMS.getValue(key);
+    if(registered instanceof AkumaNoMiItem)return key.getPath();
+   }
+   Item actual=d.getDevilFruitItem();
+   if(actual instanceof AkumaNoMiItem&&actual.getRegistryName()!=null)return actual.getRegistryName().getPath();
+   for(Item item:ForgeRegistries.ITEMS.getValues()){
+    if(!(item instanceof AkumaNoMiItem)||item.getRegistryName()==null)continue;
+    AkumaNoMiItem f=(AkumaNoMiItem)item;
+    if(d.hasDevilFruit(f))return item.getRegistryName().getPath();
+    if(raw.isPresent()&&(raw.get().getPath().equals(f.getFruitKey())||raw.get().toString().equals(f.getFruitKey())))return item.getRegistryName().getPath();
+   }
+   return raw.map(ResourceLocation::getPath).orElse("");
+  }catch(RuntimeException|LinkageError ex){return "";}
  }
  static SortedSet<String> fruits(){
   SortedSet<String> out=new TreeSet<>();

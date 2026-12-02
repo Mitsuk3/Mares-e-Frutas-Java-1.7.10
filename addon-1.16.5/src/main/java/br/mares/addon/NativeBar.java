@@ -62,8 +62,8 @@ public final class NativeBar extends Ability {
     private void activate(LivingEntity entity,IAbility ability){
         if(!(entity instanceof ServerPlayerEntity))return;
         ServerPlayerEntity p=(ServerPlayerEntity)entity;
-        if(!fruit.equals(NativeFruit.id(p))){Addon.tell(p,"Fruta nativa necessaria.");return;}
-        if(apply(p)){this.cooldownComponent.startCooldown(entity,cooldown);Progress.record(p,fruit);if(!kind.endsWith("_walk")&&!kind.endsWith("_heavy"))OriginalForms.sound(p,"ability");if(Progress.awake(p,fruit)){p.addEffect(new EffectInstance(Effects.MOVEMENT_SPEED,40,0));ring(p,ParticleTypes.ENCHANT,1.7);}}
+        if(!fruit.equals(NativeFruit.id(p))){Addon.tell(p,"Fruta necessaria: "+fruit+" | fruta atual: "+NativeFruit.id(p));LOG.warn("Mares ability {} blocked for fruit {}",kind,NativeFruit.id(p));return;}
+        if(apply(p)){p.getPersistentData().putString("mares_last_activated",kind);p.getPersistentData().putLong("mares_last_activation_tick",p.level.getGameTime());LOG.debug("Mares ability activated: {}",kind);this.cooldownComponent.startCooldown(entity,cooldown);Progress.record(p,fruit);if(!kind.endsWith("_walk")&&!kind.endsWith("_heavy"))OriginalForms.sound(p,"ability");if(Progress.awake(p,fruit)){p.addEffect(new EffectInstance(Effects.MOVEMENT_SPEED,40,0));ring(p,ParticleTypes.ENCHANT,1.7);}}
     }
     boolean apply(ServerPlayerEntity p){
       switch(kind){

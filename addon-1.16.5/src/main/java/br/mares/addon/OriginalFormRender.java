@@ -22,18 +22,20 @@ public final class OriginalFormRender{
  static void accept(OriginalForms.State s){
   Minecraft mc=Minecraft.getInstance();if(mc.level==null)return;
   net.minecraft.entity.Entity entity=mc.level.getEntity(s.entity);
-  if(!(entity instanceof PlayerEntity)||!entity.getUUID().equals(s.uuid))return;
+  if(!(entity instanceof PlayerEntity)||!entity.getUUID().equals(s.uuid)){
+   if(mc.player!=null&&mc.player.getUUID().equals(s.uuid))entity=mc.player;else return;
+  }
   if(!OriginalForms.VALID.contains(s.form)){STATES.remove(s.uuid);return;}
   Pose pose=STATES.get(s.uuid);
   if(pose==null||!pose.form.equals(s.form)||entity.tickCount<pose.seen)STATES.put(s.uuid,new Pose(s.form,entity.tickCount));else pose.seen=entity.tickCount;
   Pose current=STATES.get(s.uuid);current.action=s.action;current.flight=s.flight;
  }
- @SubscribeEvent(priority=EventPriority.LOWEST)
+ @SubscribeEvent(priority=EventPriority.LOWEST,receiveCanceled=true)
  public static void render(RenderPlayerEvent.Pre e){
   PlayerEntity p=e.getPlayer();Pose pose=STATES.get(p.getUUID());
   if(pose==null)return;
   if(p.tickCount<pose.seen||p.tickCount-pose.seen>80){STATES.remove(p.getUUID());return;}
-  if(p.isInvisible())return;
+  if(p.isInvisible()||p.isSpectator())return;
   boolean dragon=pose.form.startsWith("dragon");
   float partial=e.getPartialRenderTick(),age=p.tickCount+partial;
   float motion=(float)Math.min(1,Math.hypot(p.getX()-p.xo,p.getZ()-p.zo)*5);
