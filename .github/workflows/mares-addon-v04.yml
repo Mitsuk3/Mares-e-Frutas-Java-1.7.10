@@ -56,6 +56,7 @@ jobs:
               assert 'br/mares/addon/Addon.class' in z.namelist()
               assert 'br/mares/addon/NativeBar.class' in z.namelist()
               assert 'br/mares/addon/Diagnostics.class' in z.namelist()
+              assert 'br/mares/addon/NativeLoadout.class' in z.namelist()
               import json
               for lang in ('en_us','pt_br'):
                   d=json.loads(z.read('assets/maresjava/lang/'+lang+'.json'))
@@ -71,6 +72,6 @@ jobs:
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: Mares-Addon-V081-visual-hotfix-alpha
+          name: Mares-Addon-V082-native-activation-alpha
           path: addon-1.16.5/build/libs/mares-addon-*.jar
           if-no-files-found: error

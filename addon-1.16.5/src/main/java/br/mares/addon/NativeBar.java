@@ -51,7 +51,7 @@ public final class NativeBar extends Ability {
     public static final AbilityCore<NativeBar> INSTANCE=THREADS;
     final String fruit,kind;
     final int cooldown;
-    private NativeBar(AbilityCore<?> c,String f,String k,int ticks){super(c);fruit=f;kind=k;cooldown=ticks;addUseEvent(this::activate);}
+    private NativeBar(AbilityCore<?> c,String f,String k,int ticks){super(c);this.isNew=true;fruit=f;kind=k;cooldown=ticks;addUseEvent(this::activate);}
     static AbilityCore<NativeBar> make(String n,String f,String k,int ticks,String desc){
         AbilityCore<NativeBar> core=new AbilityCore.Builder<NativeBar>(n,AbilityCategory.DEVIL_FRUITS,c->new NativeBar(c,f,k,ticks))
           .setIcon(new ResourceLocation("maresjava","textures/abilities/"+k+".png"))
