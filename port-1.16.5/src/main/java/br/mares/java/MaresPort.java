@@ -39,6 +39,7 @@ public class MaresPort {
         ITEMS.register(FMLJavaModLoadingContext.get().getModEventBus());
         NET.registerMessage(0,State.class,State::encode,State::decode,State::handle);
         MinecraftForge.EVENT_BUS.register(this);
+        MinecraftForge.EVENT_BUS.register(new CreatureCompat());
     }
     static CompoundNBT data(PlayerEntity p){
         CompoundNBT root=p.getPersistentData();
@@ -78,7 +79,7 @@ public class MaresPort {
             CompoundNBT d=data(p);
             if(fruit){
                 if(!d.getString("fruit").isEmpty()){tell(p,"Voce ja possui uma fruta.");return ActionResult.fail(stack);}
-                Item nativeFruit=NativeBridge.fruit(key);
+                Item nativeFruit="ito".equals(key)?null:NativeBridge.fruit(key);
                 if(nativeFruit!=null){
                     ItemStack replacement=new ItemStack(nativeFruit);
                     if(stack.getCount()==1){
@@ -96,7 +97,8 @@ public class MaresPort {
                 return ActionResult.success(stack);
             }
             if(key.isEmpty()){d.putString("form","");d.putString("animation","");d.putInt("animTicks",0);sync(sp);return ActionResult.success(stack);}
-            int nativeResult=NativeBridge.activate(sp,key);
+            if("ito_parasite".equals(key))return CreatureCompat.air(sp)?ActionResult.success(stack):ActionResult.fail(stack);
+            int nativeResult="ito".equals(d.getString("fruit"))&&key.startsWith("ito_")?0:NativeBridge.activate(sp,key);
             if(nativeResult!=0){
                 if(nativeResult<0)return ActionResult.fail(stack);
                 d.putString("form","");d.putString("animation","");d.putInt("animTicks",0);sync(sp);

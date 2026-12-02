@@ -32,7 +32,7 @@ jobs:
           assert len(p)==1,p
           with zipfile.ZipFile(p[0]) as z:
               assert z.testzip() is None
-              for n in ['META-INF/mods.toml','br/mares/java/MaresPort.class','br/mares/java/ClientForms.class','br/mares/java/FormDefinitions.class','br/mares/java/Catalog.class','br/mares/java/NativeBridge.class']:
+              for n in ['META-INF/mods.toml','br/mares/java/MaresPort.class','br/mares/java/ClientForms.class','br/mares/java/FormDefinitions.class','br/mares/java/Catalog.class','br/mares/java/NativeBridge.class','br/mares/java/CreatureCompat.class']:
                   assert n in z.namelist(),n
               assert len([n for n in z.namelist() if n.startswith('assets/maresjava/textures/forms/') and n.endswith('.png')])>=17
           PY
@@ -48,6 +48,6 @@ jobs:
           if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         with:
-          name: MaresJava-Forge-1.16.5-V031-bridge-alpha
+          name: MaresJava-Forge-1.16.5-V032-compat-alpha
           path: port-1.16.5/build/libs/maresjava-*.jar
           if-no-files-found: error

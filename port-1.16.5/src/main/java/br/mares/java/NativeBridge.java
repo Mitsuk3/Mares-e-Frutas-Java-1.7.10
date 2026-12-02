@@ -165,6 +165,14 @@ final class NativeBridge {
             return -1;
         }
     }
+    static boolean hasEquipped(ServerPlayerEntity p,String target){
+        if(!loaded())return false;
+        try{
+            Object d=cap(p);if(d==null)return false;
+            for(Object a:equipped(d)){a=unwrap(a);if(a!=null&&same(a,target))return true;}
+        }catch(ReflectiveOperationException|RuntimeException|LinkageError ignored){}
+        return false;
+    }
     static boolean ready(ServerPlayerEntity p){
         try{return loaded()&&cap(p)!=null;}catch(ReflectiveOperationException|RuntimeException|LinkageError ex){return false;}
     }
