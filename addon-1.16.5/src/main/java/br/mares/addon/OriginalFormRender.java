@@ -25,7 +25,8 @@ public final class OriginalFormRender{
   if(!(entity instanceof PlayerEntity)||!entity.getUUID().equals(s.uuid)){
    if(mc.player!=null&&mc.player.getUUID().equals(s.uuid))entity=mc.player;else return;
   }
-  if(!OriginalForms.VALID.contains(s.form)){STATES.remove(s.uuid);return;}
+  if(!OriginalForms.VALID.contains(s.form)){STATES.remove(s.uuid);entity.getPersistentData().remove(OriginalForms.KEY);entity.refreshDimensions();return;}
+  if(!s.form.equals(entity.getPersistentData().getString(OriginalForms.KEY))){entity.getPersistentData().putString(OriginalForms.KEY,s.form);entity.refreshDimensions();}
   Pose pose=STATES.get(s.uuid);
   if(pose==null||!pose.form.equals(s.form)||entity.tickCount<pose.seen)STATES.put(s.uuid,new Pose(s.form,entity.tickCount));else pose.seen=entity.tickCount;
   Pose current=STATES.get(s.uuid);current.action=s.action;current.flight=s.flight;
@@ -34,13 +35,13 @@ public final class OriginalFormRender{
  public static void render(RenderPlayerEvent.Pre e){
   PlayerEntity p=e.getPlayer();Pose pose=STATES.get(p.getUUID());
   if(pose==null)return;
-  if(p.tickCount<pose.seen||p.tickCount-pose.seen>80){STATES.remove(p.getUUID());return;}
+  if(p.tickCount<pose.seen||p.tickCount-pose.seen>80){STATES.remove(p.getUUID());p.getPersistentData().remove(OriginalForms.KEY);p.refreshDimensions();return;}
   if(p.isInvisible()||p.isSpectator())return;
   boolean dragon=pose.form.startsWith("dragon");
   float partial=e.getPartialRenderTick(),age=p.tickCount+partial;
   float motion=(float)Math.min(1,Math.hypot(p.getX()-p.xo,p.getZ()-p.zo)*5);
   float t=Math.max(0,Math.min(1,(age-pose.start)/12f));float scale=.65f+.35f*t*t*(3-2*t);
-  float size=dragon?(pose.form.endsWith("heavy")?1.12f:1.20f):1f;
+  float size=dragon?(pose.form.endsWith("heavy")?1.25f:3.15f):1f;
   MatrixStack m=e.getMatrixStack();m.pushPose();
   try{
    float yaw=p.yBodyRotO+(p.yBodyRot-p.yBodyRotO)*partial;
