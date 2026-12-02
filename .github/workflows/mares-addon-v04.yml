@@ -80,6 +80,6 @@ jobs:
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: Mares-Addon-V086-pose-camera-beam-alpha
+          name: Mares-Addon-V087-dragon-locomotion-alpha
           path: addon-1.16.5/build/libs/mares-addon-*.jar
           if-no-files-found: error

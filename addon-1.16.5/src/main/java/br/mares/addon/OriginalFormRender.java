@@ -18,7 +18,7 @@ public final class OriginalFormRender{
  static final Map<UUID,Pose> STATES=new HashMap<>();
  static final Map<String,InsectZoanModel> MODELS=new HashMap<>();
  static final Map<String,AzureDragonModel> DRAGONS=new HashMap<>();
- static class Pose{String form,action="";boolean flight,reported;int seen,start,lastStep=-1;float gait,previousGait,walk;Pose(String f,int t){form=f;seen=start=t;}}
+ static class Pose{String form,action="";boolean flight,reported;int seen,start,lastStep=-1;float gait,previousGait,walk,coil,previousCoil;Pose(String f,int t){form=f;seen=start=t;}}
  static void accept(OriginalForms.State s){
   Minecraft mc=Minecraft.getInstance();if(mc.level==null)return;
   net.minecraft.entity.Entity entity=mc.level.getEntity(s.entity);
@@ -40,7 +40,7 @@ public final class OriginalFormRender{
   boolean dragon=pose.form.startsWith("dragon");
   float partial=e.getPartialRenderTick(),age=p.tickCount+partial;
   float distance=(float)Math.hypot(p.getX()-p.xo,p.getZ()-p.zo);
-  if(pose.lastStep!=p.tickCount){pose.lastStep=p.tickCount;pose.previousGait=pose.gait;pose.gait+=Math.min(distance,.9f)*5;pose.walk+=(Math.min(1,distance*5)-pose.walk)*.42f;}
+  if(pose.lastStep!=p.tickCount){pose.lastStep=p.tickCount;pose.previousGait=pose.gait;pose.gait+=Math.min(distance,.9f)*5;pose.walk+=(Math.min(1,distance*5)-pose.walk)*.42f;pose.previousCoil=pose.coil;float target=pose.form.equals("dragon_walk")&&p.isOnGround()&&!pose.flight&&distance<.025f?1:0;pose.coil+=(target-pose.coil)*(target>0?.14f:.30f);}
   float gait=pose.previousGait+(pose.gait-pose.previousGait)*partial;float motion=pose.walk;
   float t=Math.max(0,Math.min(1,(age-pose.start)/12f));float scale=.65f+.35f*t*t*(3-2*t);
   float size=dragon?(pose.form.endsWith("heavy")?1.35f:4.5f):1f;
@@ -52,7 +52,7 @@ public final class OriginalFormRender{
    String variant=slim?pose.form.replace("_heavy","_alex_heavy"):pose.form;
    ResourceLocation tex=new ResourceLocation(Addon.ID,"textures/forms/"+variant+".png");
    IVertexBuilder buffer=e.getBuffers().getBuffer(RenderType.entityCutoutNoCull(tex));
-   if(dragon){AzureDragonModel model=DRAGONS.computeIfAbsent(variant,AzureDragonModel::new);model.draw(m,buffer,e.getLight(),age,gait,motion,p.yHeadRot-yaw,p.xRot,pose.flight||!p.isOnGround(),pose.action,p.getAttackAnim(partial));}
+   if(dragon){AzureDragonModel model=DRAGONS.computeIfAbsent(variant,AzureDragonModel::new);model.draw(m,buffer,e.getLight(),age,gait,motion,p.yHeadRot-yaw,p.xRot,pose.flight||!p.isOnGround(),pose.action,p.getAttackAnim(partial),pose.previousCoil+(pose.coil-pose.previousCoil)*partial);}
    else MODELS.computeIfAbsent(variant,InsectZoanModel::new).draw(m,buffer,e.getLight(),age,gait,motion,p.yHeadRot-yaw,p.xRot,pose.flight||!p.isOnGround(),p.getAttackAnim(partial));
   }finally{m.popPose();}
   e.setCanceled(true);
