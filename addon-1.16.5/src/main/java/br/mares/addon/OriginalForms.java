@@ -19,13 +19,14 @@ public final class OriginalForms {
  static final Set<String> VALID=new HashSet<>(Arrays.asList("beetle_walk","beetle_heavy","hornet_walk","hornet_heavy","dragon_walk","dragon_heavy"));
  static final DeferredRegister<SoundEvent> SOUNDS=DeferredRegister.create(ForgeRegistries.SOUND_EVENTS,Addon.ID);
  static final Map<String,RegistryObject<SoundEvent>> FX=new HashMap<>();
- static final SimpleChannel NET=NetworkRegistry.newSimpleChannel(new ResourceLocation(Addon.ID,"original_forms"),()->"5","5"::equals,"5"::equals);
+ static final SimpleChannel NET=NetworkRegistry.newSimpleChannel(new ResourceLocation(Addon.ID,"original_forms"),()->"6","6"::equals,"6"::equals);
  static void register(IEventBus bus){
   for(String id:new String[]{"transform","release","wings","shell","ability","dragon_roar","dragon_breath","dragon_shift","dragon_cloud"})FX.put(id,SOUNDS.register(id,()->new SoundEvent(new ResourceLocation(Addon.ID,id))));
   SOUNDS.register(bus);
   NET.registerMessage(0,State.class,State::encode,State::decode,State::handle);
   NET.registerMessage(1,Rendered.class,Rendered::encode,Rendered::decode,Rendered::handle);
   NET.registerMessage(2,BeamVisual.class,BeamVisual::encode,BeamVisual::decode,BeamVisual::handle);
+  NET.registerMessage(3,TsunamiVisual.class,TsunamiVisual::encode,TsunamiVisual::decode,TsunamiVisual::handle);
  }
  static void sound(ServerPlayerEntity p,String id){
   RegistryObject<SoundEvent> s=FX.get(id);if(s!=null&&s.isPresent())p.level.playSound(null,p.getX(),p.getY(),p.getZ(),s.get(),SoundCategory.PLAYERS,.65f,1f);
@@ -47,6 +48,7 @@ public final class OriginalForms {
  @SubscribeEvent public void tick(TickEvent.PlayerTickEvent e){
   if(e.phase!=TickEvent.Phase.END||!(e.player instanceof ServerPlayerEntity))return;
   ServerPlayerEntity p=(ServerPlayerEntity)e.player;CompoundNBT n=p.getPersistentData();String f=n.getString(KEY);
+  TsunamiPower.tick(p);
   if(n.contains("mares_silence_until")&&n.getLong("mares_silence_until")<=p.level.getGameTime()){n.remove("mares_silence_until");p.setSilent(false);}
   if(f.isEmpty()){n.remove(DragonPowers.FLIGHT);if(p.tickCount%20==0){FormPhysics.release(p);FormPhysics.attributes(p,"");}return;}
   if(!p.isAlive()||!authorized(p,f)||p.isInWater()){

@@ -44,6 +44,7 @@ jobs:
           python3 addon-1.16.5/generate_original.py
           python3 addon-1.16.5/generate_dragon.py
           python3 addon-1.16.5/generate_fruit_sprites.py
+          python3 addon-1.16.5/generate_tsunami.py
       - name: Compile addon
         working-directory: addon-1.16.5
         run: gradle --no-daemon clean build
@@ -60,6 +61,8 @@ jobs:
               assert 'br/mares/addon/Diagnostics.class' in z.namelist()
               assert 'br/mares/addon/NativeLoadout.class' in z.namelist()
               assert 'assets/maresjava/textures/effects/dragon_beam.png' in z.namelist()
+              assert 'assets/maresjava/textures/effects/tsunami.png' in z.namelist()
+              assert 'assets/maresjava/textures/abilities/gura_tsunami.png' in z.namelist()
               assert 'br/mares/addon/OriginalForms$Rendered.class' in z.namelist()
               import struct
               for form in ('dragon_walk','dragon_heavy','beetle_walk','beetle_heavy','hornet_walk','hornet_heavy','dragon_alex_heavy','beetle_alex_heavy','hornet_alex_heavy'):
@@ -68,11 +71,11 @@ jobs:
               import json
               for lang in ('en_us','pt_br'):
                   d=json.loads(z.read('assets/maresjava/lang/'+lang+'.json'))
-                  assert len([k for k in d if k.startswith('ability.mineminenomi.mares_')]) == 28+len(json.load(open('fruit-expansion-audit.json'))['selected'])
+                  assert len([k for k in d if k.startswith('ability.mineminenomi.mares_')]) == 29+len(json.load(open('fruit-expansion-audit.json'))['selected'])
               for name in ('buku_buku_no_mi','mira_mira_no_mi','fuku_fuku_no_mi','kibi_kibi_no_mi','mushi_mushi_no_mi_model_kabutomushi','mushi_mushi_no_mi_model_suzumebachi','uo_uo_no_mi_model_seiryu'):
                   assert 'assets/maresjava/textures/item/'+name+'.png' in z.namelist()
-              assert all('br/mares/addon/'+c+'.class' in z.namelist() for c in ('NewFruits','Progress','Harbor','SailboatItem','SailRender','OriginalForms','OriginalFormRender','OriginalStructures','DragonTarget','DragonPowers','AzureDragonModel','InsectZoanModel','FormPhysics','FormHands','DragonBeam','BeamRender','BeamVisual','FormCamera','GeneratedExpansion','ExpansionPowers'))
-              assert len([n for n in z.namelist() if n.startswith('assets/maresjava/textures/abilities/') and n.endswith('.png')]) == 28+len(json.load(open('fruit-expansion-audit.json'))['selected'])
+              assert all('br/mares/addon/'+c+'.class' in z.namelist() for c in ('NewFruits','Progress','Harbor','SailboatItem','SailRender','OriginalForms','OriginalFormRender','OriginalStructures','DragonTarget','DragonPowers','AzureDragonModel','InsectZoanModel','FormPhysics','FormHands','DragonBeam','BeamRender','BeamVisual','FormCamera','GeneratedExpansion','ExpansionPowers','TsunamiPower','TsunamiVisual','TsunamiRender'))
+              assert len([n for n in z.namelist() if n.startswith('assets/maresjava/textures/abilities/') and n.endswith('.png')]) == 29+len(json.load(open('fruit-expansion-audit.json'))['selected'])
               assert len([n for n in z.namelist() if n.startswith('assets/maresjava/textures/forms/') and n.endswith('.png')]) == 9
               assert len([n for n in z.namelist() if n.startswith('assets/maresjava/sounds/') and n.endswith('.ogg')]) == 9
               assert not any(n.endswith('Addon$ThreadItem.class') for n in z.namelist())
@@ -80,6 +83,6 @@ jobs:
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: Mares-Addon-V087-dragon-locomotion-alpha
+          name: Mares-Addon-V088-tsunami-alpha
           path: addon-1.16.5/build/libs/mares-addon-*.jar
           if-no-files-found: error

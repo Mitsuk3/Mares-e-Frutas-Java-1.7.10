@@ -64,5 +64,7 @@
   "ability.mineminenomi.mares_dragon_roar": "Mares Dragon Roar",
   "ability.maresjava.mares_dragon_roar": "Mares Dragon Roar",
   "ability.mineminenomi.mares_azure_scales": "Mares Azure Scales",
-  "ability.maresjava.mares_azure_scales": "Mares Azure Scales"
+  "ability.maresjava.mares_azure_scales": "Mares Azure Scales",
+  "ability.mineminenomi.mares_tsunami": "Seismic Tsunami",
+  "ability.maresjava.mares_tsunami": "Seismic Tsunami"
 }

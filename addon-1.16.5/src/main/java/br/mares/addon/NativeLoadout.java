@@ -12,7 +12,7 @@ import xyz.pixelatedw.mineminenomi.data.entity.ability.*;
 import xyz.pixelatedw.mineminenomi.packets.server.SSyncAbilityDataPacket;
 import xyz.pixelatedw.mineminenomi.wypi.WyNetwork;
 final class NativeLoadout {
- static final String KEY="mares_native_loadout_v083";
+ static final String KEY="mares_native_loadout_v088";
  @SubscribeEvent public void tick(TickEvent.PlayerTickEvent event){
   if(event.phase!=TickEvent.Phase.END||!(event.player instanceof ServerPlayerEntity)||event.player.tickCount%20!=0)return;
   ServerPlayerEntity p=(ServerPlayerEntity)event.player;

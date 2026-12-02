@@ -48,6 +48,7 @@ public final class NativeBar extends Ability {
     static final AbilityCore<NativeBar> DRAGON_DASH=make("Mares Cloud Dash",DragonTarget.ID,"dragon_dash",100,"A short aerial burst in dragon form.");
     static final AbilityCore<NativeBar> DRAGON_ROAR=make("Mares Dragon Roar",DragonTarget.ID,"dragon_roar",220,"A magical roar that slows nearby hostile mobs.");
     static final AbilityCore<NativeBar> DRAGON_SCALES=make("Mares Azure Scales",DragonTarget.ID,"dragon_scales",240,"Reinforce dragon scales temporarily.");
+    static final AbilityCore<NativeBar> TSUNAMI=make("Mares Tsunami","gura_gura_no_mi","gura_tsunami",500,"Raise a traveling giant tidal wave with modeled water and foam.");
     public static final AbilityCore<NativeBar> INSTANCE=THREADS;
     final String fruit,kind;
     final int cooldown;
@@ -88,6 +89,7 @@ public final class NativeBar extends Ability {
         case "hornet_walk": return OriginalForms.toggle(p,"hornet_walk");
         case "hornet_heavy": return OriginalForms.toggle(p,"hornet_heavy");
         case "hornet_glide": p.addEffect(new EffectInstance(Effects.SLOW_FALLING,100,0));p.setDeltaMovement(p.getLookAngle().scale(.8).add(0,.3,0));p.hurtMarked=true;OriginalForms.sound(p,"wings");return true;
+        case "gura_tsunami": return TsunamiPower.start(p);
         case "dragon_walk": return OriginalForms.toggle(p,"dragon_walk");
         case "dragon_heavy": return OriginalForms.toggle(p,"dragon_heavy");
         case "dragon_breath": return DragonPowers.breath(p);
