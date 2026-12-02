@@ -2,7 +2,6 @@ name: Mares Addon V04 Forge 1.16.5
 on:
   push:
     branches: [mares-addon-v04, mares-kaido-v091]
-    paths: ['addon-1.16.5/**','.github/workflows/mares-addon-v04.yml','Mares_Kaido_Recursos_V089.zip']
   workflow_dispatch:
 permissions:
   contents: read
