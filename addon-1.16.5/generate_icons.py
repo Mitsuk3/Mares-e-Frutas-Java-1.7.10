@@ -1,0 +1,26 @@
+#!/usr/bin/env python3
+# Original 32x32 ability icons; no third-party files.
+import math, struct,zlib,pathlib
+base=pathlib.Path(__file__).resolve().parent/'src/main/resources/assets/maresjava/textures/abilities'
+base.mkdir(parents=True,exist_ok=True)
+specs=[["animal_threads",[238,238,245],[126,180,218]],["thread_glide",[210,230,250],[110,168,230]],["silent_step",[178,156,232],[84,57,130]],["sand_step",[240,211,120],[172,119,53]],["smoke_veil",[208,213,222],[104,115,134]],["blue_recovery",[87,224,248],[35,108,205]],["barrier_shelter",[121,233,182],[42,131,112]]]
+def chunk(t,d):return struct.pack('>I',len(d))+t+d+struct.pack('>I',zlib.crc32(t+d)&0xffffffff)
+for idx,(name,light,dark) in enumerate(specs):
+    pix=bytearray()
+    for y in range(32):
+        pix.append(0)
+        for x in range(32):
+            dx=x-15.5;dy=y-15.5;rad=math.hypot(dx,dy);angle=math.atan2(dy,dx)
+            if rad>15: pix.extend((0,0,0,0));continue
+            col=(17,26,43) if rad<13 else tuple(dark)
+            if idx==0: ink=abs(dy-5*math.sin(dx*.32))<1.4 or abs(dx+5*math.sin(dy*.3))<1
+            elif idx==1: ink=abs(dy+.55*dx-3*math.sin(dx*.3))<1.8 or (dx>5 and abs(dy+4)<2)
+            elif idx==2: ink=abs(rad-8)<1.5 and abs(math.sin(angle*2))>.3
+            elif idx==3: ink=abs(dy+3*math.sin(dx*.48))<1.7 or abs(dy-5+2*math.sin(dx*.6))<1
+            elif idx==4: ink=abs(rad-(7+3*math.sin(angle*3)))<1.8
+            elif idx==5: ink=abs(dx)<(9-abs(dy+2)*.5) and dy>-10 and dy<10 and (abs(dx)>2 or dy>1)
+            else: ink=abs(rad-8)<1.8 or abs(dx)<1.2 and abs(dy)<5
+            if ink: col=tuple(light)
+            pix.extend((*col,255))
+    data=b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',32,32,8,6,0,0,0))+chunk(b'IDAT',zlib.compress(pix,9))+chunk(b'IEND',b'')
+    (base/(name+'.png')).write_bytes(data)

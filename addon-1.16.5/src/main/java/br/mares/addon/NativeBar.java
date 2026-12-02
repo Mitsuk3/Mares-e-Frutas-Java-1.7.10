@@ -1,47 +1,79 @@
 package br.mares.addon;
 import java.util.*;
-import java.lang.reflect.*;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.world.server.ServerWorld;
+import net.minecraft.particles.*;
+import net.minecraft.potion.*;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.registries.ForgeRegistries;
 import xyz.pixelatedw.mineminenomi.api.abilities.Ability;
 import xyz.pixelatedw.mineminenomi.api.abilities.AbilityCategory;
 import xyz.pixelatedw.mineminenomi.api.abilities.AbilityCore;
 import xyz.pixelatedw.mineminenomi.api.abilities.IAbility;
+import xyz.pixelatedw.mineminenomi.items.AkumaNoMiItem;
 import xyz.pixelatedw.mineminenomi.wypi.WyRegistry;
 
 public final class NativeBar extends Ability {
-    public static final AbilityCore<NativeBar> INSTANCE=new AbilityCore.Builder<NativeBar>("Mares Animal Threads",AbilityCategory.DEVIL_FRUITS,NativeBar::new)
-        .addDescriptionLine("Command animals with the Ito Ito no Mi.").build();
-    private static final org.apache.logging.log4j.Logger LOG=org.apache.logging.log4j.LogManager.getLogger("MaresNativeBar");
-    public NativeBar(AbilityCore<?> core){super(core);addUseEvent(this::activate);}
-    private void activate(LivingEntity entity,IAbility ability){
-        if(entity instanceof ServerPlayerEntity&&CreatureCompat.useFromBar((ServerPlayerEntity)entity))this.cooldownComponent.startCooldown(entity,10);
+    static final Map<String,List<AbilityCore<NativeBar>>> ATTACH=new LinkedHashMap<>();
+    static final Set<String> ATTACHED=new LinkedHashSet<>();
+    static final org.apache.logging.log4j.Logger LOG=org.apache.logging.log4j.LogManager.getLogger("MaresNativeBar");
+    static final AbilityCore<NativeBar> THREADS=make("Mares Animal Threads","ito_ito_no_mi","animal_threads",10,"Command nearby animals. Sneak to release or cycle.");
+    static final AbilityCore<NativeBar> SKY=make("Mares Thread Glide","ito_ito_no_mi","thread_glide",100,"Glide forward on a thread for a short time.");
+    static final AbilityCore<NativeBar> SILENT=make("Mares Silent Step","suke_suke_no_mi","silent_step",240,"Temporary invisibility and quiet movement speed.");
+    static final AbilityCore<NativeBar> SAND=make("Mares Sand Step","suna_suna_no_mi","sand_step",120,"A brief desert travel boost.");
+    static final AbilityCore<NativeBar> SMOKE=make("Mares Smoke Veil","moku_moku_no_mi","smoke_veil",200,"Create a short-lived smoke veil and movement boost.");
+    static final AbilityCore<NativeBar> PHOENIX=make("Mares Blue Flame Recovery","tori_tori_no_mi_model_phoenix","blue_recovery",400,"Recover health with blue-flame visual effects.");
+    static final AbilityCore<NativeBar> BARRIER=make("Mares Barrier Shelter","bari_bari_no_mi","barrier_shelter",280,"A short defensive shield with a ring of particles.");
+    public static final AbilityCore<NativeBar> INSTANCE=THREADS;
+    final String fruit,kind;
+    final int cooldown;
+    private NativeBar(AbilityCore<?> c,String f,String k,int ticks){super(c);fruit=f;kind=k;cooldown=ticks;addUseEvent(this::activate);}
+    static AbilityCore<NativeBar> make(String n,String f,String k,int ticks,String desc){
+        AbilityCore<NativeBar> core=new AbilityCore.Builder<NativeBar>(n,AbilityCategory.DEVIL_FRUITS,c->new NativeBar(c,f,k,ticks))
+          .setIcon(new ResourceLocation("maresjava","textures/abilities/"+k+".png"))
+          .addDescriptionLine(desc).build();
+        ATTACH.computeIfAbsent(f,x->new ArrayList<>()).add(core);
+        return core;
     }
-    static void register(){WyRegistry.registerAbility(INSTANCE);}
+    private void activate(LivingEntity entity,IAbility ability){
+        if(!(entity instanceof ServerPlayerEntity))return;
+        ServerPlayerEntity p=(ServerPlayerEntity)entity;
+        if(!fruit.equals(NativeFruit.id(p))){Addon.tell(p,"Fruta nativa necessaria.");return;}
+        if(apply(p))this.cooldownComponent.startCooldown(entity,cooldown);
+    }
+    boolean apply(ServerPlayerEntity p){
+      switch(kind){
+        case "animal_threads": return CreatureCompat.useFromBar(p);
+        case "thread_glide": p.addEffect(new EffectInstance(Effects.SLOW_FALLING,100,0));p.setDeltaMovement(p.getLookAngle().scale(.65).add(0,.35,0));p.hurtMarked=true;ring(p,ParticleTypes.END_ROD,1.2);return true;
+        case "silent_step": p.addEffect(new EffectInstance(Effects.INVISIBILITY,120,0));p.addEffect(new EffectInstance(Effects.MOVEMENT_SPEED,120,0));ring(p,ParticleTypes.CLOUD,.8);return true;
+        case "sand_step": p.addEffect(new EffectInstance(Effects.MOVEMENT_SPEED,100,1));ring(p,ParticleTypes.CLOUD,1.3);return true;
+        case "smoke_veil": p.addEffect(new EffectInstance(Effects.MOVEMENT_SPEED,60,0));ring(p,ParticleTypes.LARGE_SMOKE,2.3);ring(p,ParticleTypes.CAMPFIRE_COSY_SMOKE,1.1);return true;
+        case "blue_recovery": p.addEffect(new EffectInstance(Effects.REGENERATION,100,1));ring(p,ParticleTypes.SOUL_FIRE_FLAME,1.5);return true;
+        case "barrier_shelter": p.addEffect(new EffectInstance(Effects.DAMAGE_RESISTANCE,100,1));ring(p,ParticleTypes.END_ROD,2.0);return true;
+        default:return false;
+      }
+    }
+    static void ring(ServerPlayerEntity p,IParticleData particle,double radius){
+        ServerWorld world=(ServerWorld)p.level;
+        for(int i=0;i<24;i++){double angle=i*Math.PI/12;world.sendParticles(particle,p.getX()+Math.cos(angle)*radius,p.getY()+.8+.22*Math.sin(2*angle),p.getZ()+Math.sin(angle)*radius,1,0,.04,0,.005);}
+    }
+    static void register(){for(List<AbilityCore<NativeBar>> list:ATTACH.values())for(AbilityCore<NativeBar> a:list)WyRegistry.registerAbility(a);}
     static void setup(FMLCommonSetupEvent e){e.enqueueWork(NativeBar::attach);}
-    // Use the base mod's public fruit-extension API; never create or consume a second fruit.
     static void attach(){
-        Item ito=ForgeRegistries.ITEMS.getValue(new ResourceLocation("mineminenomi","ito_ito_no_mi"));
-        if(ito==null){LOG.error("Ito fruit registry entry missing");return;}
-        try{
-            Object abilities=ito.getClass().getMethod("getAbilities").invoke(ito);
-            if(abilities==null||!abilities.getClass().isArray()){
-                LOG.error("Unexpected getAbilities return type; native extension not attached");return;
-            }
-            int n=Array.getLength(abilities);
-            for(int i=0;i<n;i++)if(INSTANCE.equals(Array.get(abilities,i)))return;
-            Class<?> component=abilities.getClass().getComponentType();
-            if(!component.isInstance(INSTANCE)){LOG.error("Unsupported native ability array");return;}
-            Object next=Array.newInstance(component,n+1);System.arraycopy(abilities,0,next,0,n);Array.set(next,n,INSTANCE);
-            Method setter=ito.getClass().getMethod("setAbilities",abilities.getClass());
-            setter.invoke(ito,next);
-            Object verify=ito.getClass().getMethod("getAbilities").invoke(ito);
-            boolean found=false;for(int i=0;i<Array.getLength(verify);i++)if(INSTANCE.equals(Array.get(verify,i)))found=true;
-            LOG.info("Native Ito ability attached: "+found);
-        }catch(ReflectiveOperationException|RuntimeException ex){LOG.error("Native fruit extension unavailable; no separate ability item will be enabled",ex);}
+      for(Map.Entry<String,List<AbilityCore<NativeBar>>> entry:ATTACH.entrySet()){
+        Item item=ForgeRegistries.ITEMS.getValue(new ResourceLocation("mineminenomi",entry.getKey()));
+        if(!(item instanceof AkumaNoMiItem)){LOG.warn("Native fruit unavailable: "+entry.getKey());continue;}
+        AkumaNoMiItem fruit=(AkumaNoMiItem)item;
+        AbilityCore<?>[] current=fruit.getAbilities();
+        List<AbilityCore<?>> result=new ArrayList<>();
+        if(current!=null)Collections.addAll(result,current);
+        for(AbilityCore<NativeBar> a:entry.getValue())if(!result.contains(a))result.add(a);
+        fruit.setAbilities(result.toArray(new AbilityCore<?>[0]));
+        for(AbilityCore<NativeBar> a:entry.getValue())if(Arrays.asList(fruit.getAbilities()).contains(a))ATTACHED.add(a.getId());
+      }
+      LOG.info("Mares ability attachments verified in native arrays: "+ATTACHED.size());
     }
 }

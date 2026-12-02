@@ -29,6 +29,8 @@ jobs:
           path: |
             native-api.txt
             native-diff.json
+      - name: Generate original ability icons
+        run: python3 addon-1.16.5/generate_icons.py
       - name: Compile addon
         working-directory: addon-1.16.5
         run: gradle --no-daemon clean build
@@ -42,11 +44,12 @@ jobs:
               assert z.testzip() is None
               assert 'br/mares/addon/Addon.class' in z.namelist()
               assert 'br/mares/addon/NativeBar.class' in z.namelist()
+              assert len([n for n in z.namelist() if n.startswith('assets/maresjava/textures/abilities/') and n.endswith('.png')]) == 7
               assert not any(n.endswith('Addon$ThreadItem.class') for n in z.namelist())
               assert not any(n.startswith(('assets/mineminenomi/','xyz/pixelatedw/','br/mares/java/')) for n in z.namelist())
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: Mares-Addon-V041-native-bar-alpha
+          name: Mares-Addon-V042-native-expansion-alpha
           path: addon-1.16.5/build/libs/mares-addon-*.jar
           if-no-files-found: error

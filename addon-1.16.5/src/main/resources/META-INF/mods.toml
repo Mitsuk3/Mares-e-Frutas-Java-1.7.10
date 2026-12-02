@@ -3,9 +3,9 @@ loaderVersion="[36,37)"
 license="All rights reserved"
 [[mods]]
 modId="maresjava"
-version="0.4.1-native-bar-alpha"
+version="0.4.2-native-expansion-alpha"
 displayName="Mares e Frutas - Complemento"
-description="Port experimental para Forge 1.16.5, com formas articuladas e animacao propria."
+description="Complemento experimental com habilidades nativas e modelos de itens."
 [[dependencies.maresjava]]
 modId="forge"
 mandatory=true
