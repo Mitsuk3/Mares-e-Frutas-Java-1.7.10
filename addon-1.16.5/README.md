@@ -1,0 +1,2 @@
+# V0.4 reconstrução experimental
+Mine Mine no Mi 0.10.12 obrigatório. Sem frutas próprias, sem conversão ou duplicação e sem alterações na propriedade nativa das frutas. Itens antigos remapeados para item inerte; faça backup antes da migração. /mares status e /mares frutas listam dados nativos. Parasite experimental com Ito Ito nativa; MCA treinamento defensivo experimental, não concede fruta. Não inclui frutas inéditas nem todos os poderes. Requer validação no jogo.
