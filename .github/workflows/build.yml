@@ -30,6 +30,18 @@ jobs:
           curl --fail --location --retry 3 https://services.gradle.org/distributions/gradle-4.4.1-bin.zip -o /tmp/gradle.zip
           unzip -q /tmp/gradle.zip -d /tmp
           echo /tmp/gradle-4.4.1/bin >> "$GITHUB_PATH"
+      - name: Corrigir ForgeGradle legado
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('sources/MaresJava/build.gradle')
+          s=p.read_text()
+          old='net.minecraftforge.gradle:ForgeGradle:1.2-SNAPSHOT'
+          assert old in s, 'Dependencia original nao encontrada'
+          s=s.replace(old,'com.github.GTNewHorizons:ForgeGradle:1.2.11')
+          s=s.replace('repositories {','repositories {\n        maven { url = "https://jitpack.io" }',1)
+          p.write_text(s)
+          PY
       - name: Compilar e reobfuscar
         working-directory: sources/${{ matrix.project }}
         run: |
