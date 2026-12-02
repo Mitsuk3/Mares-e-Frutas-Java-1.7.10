@@ -12,22 +12,31 @@ def png(path,w,h,fn):
  path.write_bytes(b'\x89PNG\r\n\x1a\n'+c(b'IHDR',struct.pack('>IIBBBBB',w,h,8,6,0,0,0))+c(b'IDAT',zlib.compress(pixels,9))+c(b'IEND',b''))
 for name in ['beetle_walk','beetle_heavy','hornet_walk','hornet_heavy']:
  hornet=name.startswith('hornet');hybrid=name.endswith('heavy')
+ # Each 64x64 logical UV region is a specific material, not an overlapping color band.
  def tex(x,y):
-  u,v=x/4,y/4
-  wave1=math.sin(u*.48+math.sin(v*.3)*.65);wave2=math.cos(v*.47+math.sin(u*.2))
-  if u>=64 and v<40:
-   base=(192,211,185) if hornet else (60,112,98)
-   vein=abs(math.sin(u*.45+v*.15))<.09 or abs(math.sin(v*.55-u*.12))<.08
-   shade=22 if vein else -6+12*wave1
-  elif v>=64 and u>=40:base=(52,31,25) if hornet else (45,69,39);shade=15*wave1
-  elif u>=92 and v>=45:base=(235,213,100) if hornet else (240,130,51);shade=14*wave2
-  else:
-   if hornet:base=(231,167,41) if int(v/5)%2==0 else (58,40,29)
-   else:base=(54,109,76) if not hybrid else (68,92,52)
-   shade=18*wave1+10*wave2
-   if (int(u)%8==0 or int(v)%8==0):shade-=15
-  return tuple(max(0,min(255,int(k+shade))) for k in base)+(255,)
- png(root/'textures/forms'/(name+'.png'),512,512,tex)
+  u,v=x/4,y/4;mat=int(u//64)+4*int(v//64);u%=64;v%=64
+  palette=[(46,83,61),(92,139,88),(156,143,95),(34,44,36),(242,179,46),(39,32,30),(70,36,18),(190,216,214),(124,164,155),(101,72,43),(232,218,173),(49,59,60),(177,141,62),(111,163,111),(76,45,33),(61,72,50)]
+  if hybrid:palette[0]=(53,100,74);palette[11]=(54,67,73)
+  if hornet:
+   palette[1]=(183,117,37);palette[2]=(218,174,103);palette[6]=(39,31,43);palette[9]=(67,47,29);palette[13]=(245,194,84);palette[15]=(75,47,32)
+  base=palette[mat];a=255
+  if mat in (0,1,3,4,5,13,15):
+   shade=12*math.sin(u*.43+math.sin(v*.4)) + 9*math.cos(v*.31)+4*math.sin((u+v)*1.2)
+   if mat==0:shade+=17*math.exp(-((u%24-12)/5)**2)
+   if mat==4:shade+=6*math.sin(v*.55)
+  elif mat==6:
+   row=int(v/3);col=(u+(row%2)*1.5)%3
+   shade=29*math.cos(col*1.3)+10*math.cos(v*.3)
+  elif mat==7:
+   vein=abs(math.sin(u*.51+v*.22))<.08 or abs(math.sin(v*.68-u*.15))<.08
+   shade=-29 if vein else 14*math.sin(u*.18)+7*math.cos(v*.25)
+   # Cutout stipple lets light through membrane while solid veins retain the silhouette.
+   a=255 if vein or ((x+2*y)%7!=0) else 0
+  elif mat in (9,10,12):shade=15*math.sin(u*.68)+7*math.cos(v*.32)
+  elif mat==11:shade=6*math.sin(u*1.7)+5*math.cos(v*1.5)
+  else:shade=10*math.sin(u*.37)+7*math.cos(v*.22)
+  return tuple(max(0,min(255,int(k+shade))) for k in base)+(a,)
+ png(root/'textures/forms'/(name+'.png'),1024,1024,tex)
 sounds={'transform':(1.7,120,460),'release':(1.1,480,120),'wings':(1.5,90,150),'shell':(.8,160,70),'ability':(.48,440,710)}
 out=root/'sounds';out.mkdir(parents=True,exist_ok=True)
 for name,(duration,lo,hi) in sounds.items():
