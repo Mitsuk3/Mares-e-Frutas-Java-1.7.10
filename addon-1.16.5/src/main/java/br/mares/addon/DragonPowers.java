@@ -52,7 +52,7 @@ final class DragonPowers{
  }
  static void area(ServerPlayerEntity p,int radius,float damage,int budget,boolean fire){
   ServerWorld w=(ServerWorld)p.level;
-  for(LivingEntity m:w.getEntitiesOfClass(LivingEntity.class,p.getBoundingBox().inflate(radius),x->x instanceof IMob&&x.isAlive()))if(m.distanceTo(p)<=radius&&p.hasLineOfSight(m)){m.hurt(DamageSource.playerAttack(p),damage);if(fire)m.setSecondsOnFire(3);}
+  for(LivingEntity m:w.getEntitiesOfClass(LivingEntity.class,p.getBoundingBox().inflate(radius),x->x instanceof IMob&&x.isAlive()))if(m.distanceTo(p)<=radius&&w.clip(new RayTraceContext(p.getEyePosition(1),m.getBoundingBox().getCenter(),RayTraceContext.BlockMode.COLLIDER,RayTraceContext.FluidMode.NONE,p)).getType()==RayTraceResult.Type.MISS){m.hurt(DamageSource.playerAttack(p),damage);if(fire)m.setSecondsOnFire(3);}
   int broken=0;double phase=p.tickCount*.32;for(int i=0;i<24&&broken<budget;i++){double a=phase+i*Math.PI/12;int rr=1+(i%Math.max(1,radius));BlockPos pos=new BlockPos(p.getX()+Math.cos(a)*rr,p.getY()+((i/8)%2),p.getZ()+Math.sin(a)*rr);if(DragonBeam.breakTerrain(p,w,pos,8))broken++;}
  }
 }
