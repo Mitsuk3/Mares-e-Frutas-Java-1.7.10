@@ -1,9 +1,9 @@
-name: Compilar Marés e Frutas (Forge 1.7.10)
+name: Compilar Marés e Frutas V0.2 (Forge 1.7.10)
 on:
   workflow_dispatch:
   push:
     paths:
-      - 'MaresJava_v0.2.0.zip'
+      - 'Mares_Java_V02_Modelos_Fontes.zip'
       - '.github/workflows/build.yml'
 permissions:
   contents: read
@@ -14,13 +14,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        project: [MaresJava]
+        project: [MaresJava, MaresSkins]
     steps:
       - uses: actions/checkout@v4
-      - name: Extrair fontes
+      - name: Extrair pacote correto
         run: |
-          test -f MaresJava_v0.2.0.zip
-          unzip -q MaresJava_v0.2.0.zip -d sources
+          if [ ! -f Mares_Java_V02_Modelos_Fontes.zip ]; then
+            echo "::error::Envie Mares_Java_V02_Modelos_Fontes.zip para a raiz do repositorio"
+            exit 1
+          fi
+          unzip -q Mares_Java_V02_Modelos_Fontes.zip -d sources
+          test -f sources/${{ matrix.project }}/build.gradle
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -30,18 +34,6 @@ jobs:
           curl --fail --location --retry 3 https://services.gradle.org/distributions/gradle-4.4.1-bin.zip -o /tmp/gradle.zip
           unzip -q /tmp/gradle.zip -d /tmp
           echo /tmp/gradle-4.4.1/bin >> "$GITHUB_PATH"
-      - name: Corrigir ForgeGradle legado
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          p=Path('sources/MaresJava/build.gradle')
-          s=p.read_text()
-          old='net.minecraftforge.gradle:ForgeGradle:1.2-SNAPSHOT'
-          assert old in s, 'Dependencia original nao encontrada'
-          s=s.replace(old,'com.github.GTNewHorizons:ForgeGradle:1.2.11')
-          s=s.replace('repositories {','repositories {\n        maven { url = "https://jitpack.io" }',1)
-          p.write_text(s)
-          PY
       - name: Compilar e reobfuscar
         working-directory: sources/${{ matrix.project }}
         run: |
