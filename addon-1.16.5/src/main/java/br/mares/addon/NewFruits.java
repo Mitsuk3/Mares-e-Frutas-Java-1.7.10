@@ -10,6 +10,7 @@ import xyz.pixelatedw.mineminenomi.api.enums.FruitType;
 import xyz.pixelatedw.mineminenomi.api.abilities.AbilityCore;
 final class NewFruits {
  static void register(){
+  GeneratedExpansion.register();
   add("buku_buku_no_mi","Buku Buku no Mi",NativeBar.BUKU,NativeBar.BUKU_REST);
   add("mira_mira_no_mi","Mira Mira no Mi",NativeBar.MIRA,NativeBar.MIRA_VEIL);
   add("fuku_fuku_no_mi","Fuku Fuku no Mi",NativeBar.FUKU,NativeBar.FUKU_LIGHT);

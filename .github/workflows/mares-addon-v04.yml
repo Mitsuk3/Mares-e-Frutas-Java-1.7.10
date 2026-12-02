@@ -25,6 +25,7 @@ jobs:
           python3 addon-1.16.5/audit_native.py /tmp/mm16.jar
           python3 addon-1.16.5/check_new_fruits.py /tmp/mm16.jar
           python3 addon-1.16.5/detect_dragon.py /tmp/mm16.jar
+          python3 addon-1.16.5/generate_expansion.py /tmp/mm16.jar
           javap -classpath /tmp/mm16.jar -c -p xyz.pixelatedw.mineminenomi.api.abilities.Ability xyz.pixelatedw.mineminenomi.api.abilities.AbilityCore xyz.pixelatedw.mineminenomi.items.AkumaNoMiItem > native-runtime-bytecode.txt
       - uses: actions/upload-artifact@v4
         with:
@@ -34,6 +35,7 @@ jobs:
             native-diff.json
             dragon-target.json
             native-runtime-bytecode.txt
+            fruit-expansion-audit.json
       - name: Generate original ability icons
         run: python3 addon-1.16.5/generate_icons.py
       - name: Generate original textures and sound effects
@@ -66,11 +68,11 @@ jobs:
               import json
               for lang in ('en_us','pt_br'):
                   d=json.loads(z.read('assets/maresjava/lang/'+lang+'.json'))
-                  assert len([k for k in d if k.startswith('ability.mineminenomi.mares_')]) == 28
+                  assert len([k for k in d if k.startswith('ability.mineminenomi.mares_')]) == 28+len(json.load(open('fruit-expansion-audit.json'))['selected'])
               for name in ('buku_buku_no_mi','mira_mira_no_mi','fuku_fuku_no_mi','kibi_kibi_no_mi','mushi_mushi_no_mi_model_kabutomushi','mushi_mushi_no_mi_model_suzumebachi','uo_uo_no_mi_model_seiryu'):
                   assert 'assets/maresjava/textures/item/'+name+'.png' in z.namelist()
-              assert all('br/mares/addon/'+c+'.class' in z.namelist() for c in ('NewFruits','Progress','Harbor','SailboatItem','SailRender','OriginalForms','OriginalFormRender','OriginalStructures','DragonTarget','DragonPowers','AzureDragonModel','InsectZoanModel','FormPhysics','FormHands','DragonBeam','BeamRender','BeamVisual','FormCamera'))
-              assert len([n for n in z.namelist() if n.startswith('assets/maresjava/textures/abilities/') and n.endswith('.png')]) == 28
+              assert all('br/mares/addon/'+c+'.class' in z.namelist() for c in ('NewFruits','Progress','Harbor','SailboatItem','SailRender','OriginalForms','OriginalFormRender','OriginalStructures','DragonTarget','DragonPowers','AzureDragonModel','InsectZoanModel','FormPhysics','FormHands','DragonBeam','BeamRender','BeamVisual','FormCamera','GeneratedExpansion','ExpansionPowers'))
+              assert len([n for n in z.namelist() if n.startswith('assets/maresjava/textures/abilities/') and n.endswith('.png')]) == 28+len(json.load(open('fruit-expansion-audit.json'))['selected'])
               assert len([n for n in z.namelist() if n.startswith('assets/maresjava/textures/forms/') and n.endswith('.png')]) == 9
               assert len([n for n in z.namelist() if n.startswith('assets/maresjava/sounds/') and n.endswith('.ogg')]) == 9
               assert not any(n.endswith('Addon$ThreadItem.class') for n in z.namelist())

@@ -47,6 +47,7 @@ public final class OriginalForms {
  @SubscribeEvent public void tick(TickEvent.PlayerTickEvent e){
   if(e.phase!=TickEvent.Phase.END||!(e.player instanceof ServerPlayerEntity))return;
   ServerPlayerEntity p=(ServerPlayerEntity)e.player;CompoundNBT n=p.getPersistentData();String f=n.getString(KEY);
+  if(n.contains("mares_silence_until")&&n.getLong("mares_silence_until")<=p.level.getGameTime()){n.remove("mares_silence_until");p.setSilent(false);}
   if(f.isEmpty()){n.remove(DragonPowers.FLIGHT);if(p.tickCount%20==0){FormPhysics.release(p);FormPhysics.attributes(p,"");}return;}
   if(!p.isAlive()||!authorized(p,f)||p.isInWater()){
    n.remove(KEY);n.remove(DragonPowers.FLIGHT);n.remove(DragonPowers.ACT);n.remove(DragonPowers.UNTIL);FormPhysics.apply(p,"");sync(p);return;

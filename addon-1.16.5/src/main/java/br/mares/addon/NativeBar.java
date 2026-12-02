@@ -95,7 +95,7 @@ public final class NativeBar extends Ability {
         case "dragon_dash": return DragonPowers.dash(p);
         case "dragon_roar": return DragonPowers.roar(p);
         case "dragon_scales": return DragonPowers.scales(p);
-        default:return false;
+        default:return ExpansionPowers.apply(p,kind);
       }
     }
     static void ring(ServerPlayerEntity p,IParticleData particle,double radius){
