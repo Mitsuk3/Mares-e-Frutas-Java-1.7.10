@@ -23,6 +23,7 @@ final class Diagnostics {
   if(data!=null)for(AbilityCore<NativeBar> core:cores){if(data.hasUnlockedAbility(core))unlocked++;if(data.hasEquippedAbility(core))equipped++;}
   Addon.chat(p,"Poderes Mares: "+cores.size()+" | desbloqueados: "+unlocked+" | equipados: "+equipped);
   Addon.chat(p,"Forma: "+p.getPersistentData().getString(OriginalForms.KEY)+" | ultimo poder: "+p.getPersistentData().getString("mares_last_activated"));
+  String seen=p.getPersistentData().getString("mares_rendered_form");Addon.chat(p,"Render do cliente: "+(seen.isEmpty()?"ainda nao confirmado":seen)+" (use F5 para ver a forma).");
   if(equipped==0&&unlocked>0)Addon.chat(p,"Abra o menu nativo de habilidades e equipe um poder na barra.");
   return 1;
  }

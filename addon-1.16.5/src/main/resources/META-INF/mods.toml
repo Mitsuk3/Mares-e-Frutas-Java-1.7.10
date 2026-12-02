@@ -3,7 +3,7 @@ loaderVersion="[36,37)"
 license="All rights reserved"
 [[mods]]
 modId="maresjava"
-version="0.8.2-native-activation-alpha"
+version="0.8.3-dragon-rig-alpha"
 displayName="Mares e Frutas - Complemento"
 description="Complemento experimental com habilidades nativas e modelos de itens."
 [[dependencies.maresjava]]

@@ -18,7 +18,7 @@ public final class OriginalFormRender{
  static final Map<UUID,Pose> STATES=new HashMap<>();
  static final Map<String,Creature> MODELS=new HashMap<>();
  static final Map<String,AzureDragonModel> DRAGONS=new HashMap<>();
- static class Pose{String form,action="";boolean flight;int seen,start;Pose(String f,int t){form=f;seen=start=t;}}
+ static class Pose{String form,action="";boolean flight,reported;int seen,start;Pose(String f,int t){form=f;seen=start=t;}}
  static void accept(OriginalForms.State s){
   Minecraft mc=Minecraft.getInstance();if(mc.level==null)return;
   net.minecraft.entity.Entity entity=mc.level.getEntity(s.entity);
@@ -39,17 +39,23 @@ public final class OriginalFormRender{
   boolean dragon=pose.form.startsWith("dragon");
   float partial=e.getPartialRenderTick(),age=p.tickCount+partial;
   float motion=(float)Math.min(1,Math.hypot(p.getX()-p.xo,p.getZ()-p.zo)*5);
-  float t=Math.max(0,Math.min(1,(age-pose.start)/10f));float scale=.65f+.35f*t*t*(3-2*t);
+  float t=Math.max(0,Math.min(1,(age-pose.start)/12f));float scale=.65f+.35f*t*t*(3-2*t);
+  float size=dragon?(pose.form.endsWith("heavy")?1.12f:1.20f):1f;
   MatrixStack m=e.getMatrixStack();m.pushPose();
   try{
    float yaw=p.yBodyRotO+(p.yBodyRot-p.yBodyRotO)*partial;
-   m.mulPose(Vector3f.YP.rotationDegrees(180-yaw));m.scale(-scale,-scale,scale);m.translate(0,-1.5,0);
+   m.mulPose(Vector3f.YP.rotationDegrees(180-yaw));m.scale(-scale*size,-scale*size,scale*size);m.translate(0,-1.5,0);
    ResourceLocation tex=new ResourceLocation(Addon.ID,"textures/forms/"+pose.form+".png");
    IVertexBuilder buffer=e.getBuffers().getBuffer(RenderType.entityCutoutNoCull(tex));
    if(dragon){AzureDragonModel model=DRAGONS.computeIfAbsent(pose.form,AzureDragonModel::new);model.draw(m,buffer,e.getLight(),age,motion,p.yHeadRot-yaw,p.xRot,pose.flight||!p.isOnGround(),pose.action,p.getAttackAnim(partial));}
    else MODELS.computeIfAbsent(pose.form,Creature::new).draw(m,buffer,e.getLight(),age,motion,p.yHeadRot-yaw,p.xRot,!p.isOnGround());
   }finally{m.popPose();}
   e.setCanceled(true);
+  Minecraft mc=Minecraft.getInstance();
+  if(!pose.reported&&mc.player!=null&&p.getUUID().equals(mc.player.getUUID())&&mc.getConnection()!=null){
+   pose.reported=true;OriginalForms.NET.sendToServer(new OriginalForms.Rendered(pose.form));
+   NativeBar.LOG.info("Mares client rendered form {}",pose.form);
+  }
  }
  static final class Creature{
   final ModelRenderer root,head,leftWing,rightWing,abdomen;

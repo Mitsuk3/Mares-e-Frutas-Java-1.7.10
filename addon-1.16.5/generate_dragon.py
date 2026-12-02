@@ -12,18 +12,18 @@ def png(path,w,h,fn):
  path.write_bytes(b'\x89PNG\r\n\x1a\n'+c(b'IHDR',struct.pack('>IIBBBBB',w,h,8,6,0,0,0))+c(b'IDAT',zlib.compress(buf,9))+c(b'IEND',b''))
 for name in ['dragon_walk','dragon_heavy']:
  def tex(x,y):
-  u,v=x/4,y/4
-  # distinct UV regions: azure scales, ochre belly, ivory horns, dark mane, amber eyes.
-  if 104<=u<112 and v<12:base=(247,164,37);shade=24*math.sin(u*.8)
-  elif 112<=u<134 and v<54:base=(229,213,167);shade=14*math.cos(v*.7)
-  elif 112<=u<140 and 54<=v<62:base=(217,184,115);shade=9*math.sin(u)
-  elif 96<=u<130 and 64<=v<95:base=(25,42,65);shade=16*math.sin((u+v*.3)*1.3)
-  elif (44<=u<70 and 96<=v<115) or (0<=u<42 and 30<=v<43):
-   base=(212,171,99);shade=14*math.sin(v*.8)-25*(int(v)%5==0)
-  else:
-   base=(43,129,184) if name.endswith('walk') else (36,110,168)
-   col=(u+(int(v/5)%2)*3)%6;row=v%5;edge=abs(row-abs(col-3)*.55)<.42
-   shade=18*math.sin(col*.78)+11*math.cos(row*.9)+8*math.sin(u*.15+v*.1)-28*edge
+  u,v=x/4,y/4;mat=int(u//64)+4*int(v//64);u%=64;v%=64
+  palette=[(33,111,175),(224,184,111),(24,46,77),(214,177,96),(78,180,214),(236,226,194),(33,48,79),(247,173,44),(16,22,32),(42,119,171),(207,162,66),(102,38,43),(30,136,156),(165,221,231),(34,92,141),(65,112,163)]
+  base=palette[mat];shade=0
+  if mat in (0,9,12,14,15):
+   row=int(v/4);col=(u+(row%2)*3)%6;vv=v%4
+   edge=abs(vv-abs(col-3)*.5)<.38
+   shade=20*math.sin(col*.84)+12*math.cos(vv*.9)-30*edge+5*math.sin(u*.35+v*.26)
+  elif mat==1:shade=13*math.sin(v*.62)-22*(int(v)%5==0)
+  elif mat in (2,4,13):shade=18*math.sin(u*.87+math.sin(v*.14)*.6)+7*math.cos(v*.30)
+  elif mat in (3,5,10):shade=12*math.sin(u*.65)+10*math.cos(v*.36)
+  elif mat==6:shade=7*math.cos(u*.31)+5*math.sin(v*.6)
+  elif mat==7:shade=20*math.cos(v*.2)
   return tuple(max(0,min(255,int(a+shade))) for a in base)+(255,)
  png(root/'textures/forms'/(name+'.png'),1024,1024,tex)
 def fruit(x,y):

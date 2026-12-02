@@ -57,6 +57,11 @@ jobs:
               assert 'br/mares/addon/NativeBar.class' in z.namelist()
               assert 'br/mares/addon/Diagnostics.class' in z.namelist()
               assert 'br/mares/addon/NativeLoadout.class' in z.namelist()
+              assert 'br/mares/addon/OriginalForms$Rendered.class' in z.namelist()
+              import struct
+              for form in ('dragon_walk','dragon_heavy'):
+                  tex=z.read('assets/maresjava/textures/forms/'+form+'.png')
+                  assert struct.unpack('>II',tex[16:24]) == (1024,1024)
               import json
               for lang in ('en_us','pt_br'):
                   d=json.loads(z.read('assets/maresjava/lang/'+lang+'.json'))
@@ -72,6 +77,6 @@ jobs:
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: Mares-Addon-V082-native-activation-alpha
+          name: Mares-Addon-V083-dragon-rig-alpha
           path: addon-1.16.5/build/libs/mares-addon-*.jar
           if-no-files-found: error

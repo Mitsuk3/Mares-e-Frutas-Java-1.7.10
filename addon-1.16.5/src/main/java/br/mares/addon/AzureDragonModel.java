@@ -4,75 +4,145 @@ import net.minecraft.client.renderer.model.ModelRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import com.mojang.blaze3d.matrix.MatrixStack;
 import com.mojang.blaze3d.vertex.IVertexBuilder;
-final class AzureDragonModel{
+/** Original cuboid rig. UV material cells are 64x64 logical texels in a 256 atlas. */
+final class AzureDragonModel {
+ static final int SCALE=0,BELLY=1,MANE=2,HORN=3,FIN=4,CLAW=5,CLOTH=6,EYE=7,PUPIL=8,SNOUT=9,GOLD=10,MOUTH=11,TEAL=12,LIGHT=13;
  final ModelRenderer root,head,jaw;
- final List<ModelRenderer> chain=new ArrayList<>(),limbs=new ArrayList<>(),whiskers=new ArrayList<>(),manes=new ArrayList<>();
+ final List<ModelRenderer> chain=new ArrayList<>(),neck=new ArrayList<>(),limbs=new ArrayList<>(),knees=new ArrayList<>(),whiskers=new ArrayList<>(),manes=new ArrayList<>(),fins=new ArrayList<>();
+ final List<Integer> limbSide=new ArrayList<>(),limbKind=new ArrayList<>();
  final boolean hybrid;
  AzureDragonModel(String id){
-  hybrid=id.endsWith("heavy");root=part(null,0,hybrid?-6:8,0);
+  hybrid=id.endsWith("heavy");
+  root=part(null,0,hybrid?-2:11,0);
   if(hybrid){
-   box(root,0,0,-7,-6,-4,14,15,8);box(root,40,0,-5,9,-3,10,4,6);
-   head=part(root,0,-6,0);
+   box(root,SCALE,-7,-7,-4,14,14,8);
+   box(root,TEAL,-6,6,-3,12,5,6);
+   box(root,CLOTH,-6,10,-4,12,5,8);
+   for(int k=0;k<4;k++)box(root,BELLY,-4,-6+k*3,-4.5f,8,3,2);
+   box(root,GOLD,-6,9,-4.5f,12,2,2);box(root,GOLD,-2,9,-6,4,4,2);
    for(int side:new int[]{-1,1}){
-    ModelRenderer arm=part(root,side*7,-4,0);box(arm,0,48,side<0?-5:0,-1,-3,5,12,6);
-    ModelRenderer fore=part(arm,side*2,10,0);box(fore,32,48,-2,0,-2,4,8,4);
-    for(int c=0;c<3;c++)box(fore,112,36,-2+c*1.4f,7,-3,1,3,2);
-    limbs.add(arm);
-    ModelRenderer leg=part(root,side*3.3f,12,0);box(leg,0,74,-3,0,-3,6,11,6);box(leg,32,74,-3,10,-5,6,3,7);
-    for(int c=0;c<3;c++)box(leg,112,36,-2+c*1.5f,12,-6,1,1,2);
-    limbs.add(leg);
+    ModelRenderer shoulder=part(root,side*7,-5,0);
+    box(shoulder,SCALE,side<0?-5:0,-1,-3,5,8,6);
+    box(shoulder,FIN,side<0?-6:1,-3,-1,5,3,5);
+    ModelRenderer fore=part(shoulder,side*2,7,0);
+    box(fore,TEAL,-2,0,-3,4,8,5);box(fore,GOLD,-2.5f,5,-3.5f,5,2,6);
+    box(fore,SCALE,-2,8,-2,4,3,4);
+    for(int c=0;c<3;c++)box(fore,CLAW,-1.8f+c*1.4f,10,-3,1,3,2);
+    addLimb(shoulder,fore,side,0);
+    ModelRenderer leg=part(root,side*3.3f,13,0);
+    box(leg,CLOTH,-3,0,-3,6,6,6);
+    ModelRenderer shin=part(leg,0,5,0);box(shin,SCALE,-2.5f,0,-2.5f,5,6,5);
+    box(shin,BELLY,-2,1,-3,4,4,1);
+    box(shin,TEAL,-3,5,-5,6,3,7);
+    for(int c=0;c<3;c++)box(shin,CLAW,-2+c*1.5f,6,-6,1,2,2);
+    addLimb(leg,shin,side,1);
+    ModelRenderer sash=part(root,side*5,11,-3);box(sash,CLOTH,side<0?-4:0,0,-1,4,8,1);box(sash,GOLD,side<0?-4:0,7,-1.2f,4,1,1);
+    sash.zRot=side*.14f;
    }
-   tail(root,0,8,4,6);
+   head=part(root,0,-8,0);
+   tail(root,0,10,4,8);
   }else{
-   box(root,0,0,-6,-5,-9,12,10,18);
-   box(root,0,30,-4,4,-8,8,2,16);
-   head=part(root,0,-3,-9);
-   for(int side:new int[]{-1,1})for(int row=0;row<2;row++){
-    ModelRenderer leg=part(root,side*5,1,-5+row*11);box(leg,0,48,side<0?-5:0,0,-2,5,5,4);
-    ModelRenderer foot=part(leg,side*4,4,0);box(foot,32,48,-2,0,-2,4,6,4);box(foot,0,74,-2,5,-5,4,2,7);
-    for(int c=0;c<3;c++)box(foot,112,36,-1+c,6,-6,1,1,2);
-    limbs.add(leg);
+   box(root,SCALE,-6,-5,-7,12,10,15);box(root,BELLY,-4,4,-7,8,2,15);
+   for(int i=0;i<3;i++)spine(root,-5+i*5,5,2);
+   ModelRenderer prev=root;
+   for(int i=0;i<3;i++){
+    ModelRenderer n=part(prev,0,i==0?-1:0,i==0?-7:-5);
+    int w=11-i;
+    box(n,SCALE,-w/2f,-w/2f,-6,w,w,7);box(n,BELLY,-w/3f,w/2f-1,-6,Math.max(3,w*2/3),2,6);
+    spine(n,-3,w/2,1);
+    neck.add(n);prev=n;
    }
-   tail(root,0,0,9,12);
+   head=part(prev,0,-1,-6);
+   tail(root,0,0,7,18);
+   for(int side:new int[]{-1,1})for(int row=0;row<2;row++){
+    ModelRenderer parent=row==0?root:chain.get(3);
+    ModelRenderer leg=part(parent,side*(row==0?5:4),1,row==0?-3:2);
+    box(leg,SCALE,side<0?-5:0,0,-2,5,5,4);
+    ModelRenderer foot=part(leg,side*4,4,0);box(foot,TEAL,-2,0,-2,4,6,4);box(foot,SCALE,-2,5,-5,4,2,7);
+    for(int c=0;c<3;c++)box(foot,CLAW,-1+c,6,-6,1,1,2);
+    addLimb(leg,foot,side,row+2);
+   }
   }
-  box(head,64,0,-5,-6,-6,10,9,8);box(head,64,20,-4,-2,-13,8,5,8);
-  box(head,104,0,-6,-3,-7,2,3,3);box(head,104,0,4,-3,-7,2,3,3);
-  box(head,104,12,-3,-3,-14,2,1,2);box(head,104,12,1,-3,-14,2,1,2);
-  jaw=part(head,0,2,-5);box(jaw,64,40,-4,0,-8,8,2,9);
-  for(int i=0;i<4;i++){box(jaw,112,36,-3, -1,-7+i*2,1,2,1);box(jaw,112,36,2,-1,-7+i*2,1,2,1);}
+  // Broad, stepped face and articulated lower jaw.
+  box(head,SCALE,-5,-6,-5,10,9,8);
+  box(head,SNOUT,-4.5f,-2,-12,9,5,8);box(head,SNOUT,-3.5f,-1,-14,7,3,3);
+  box(head,MANE,-4,-7,-2,8,2,5);box(head,LIGHT,-3,-8,-1,6,2,3);
+  jaw=part(head,0,2,-5);box(jaw,BELLY,-4,0,-8,8,2,9);box(jaw,MOUTH,-3.5f,-.5f,-7,7,1,6);
   for(int side:new int[]{-1,1}){
-   ModelRenderer horn=part(head,side*3,-5,-1);horn.zRot=side*.38f;
-   box(horn,112,0,-1,-8,-1,2,8,3);box(horn,112,0,-1,-11,0,2,3,4);
-   ModelRenderer whisker=part(head,side*4,0,-10);box(whisker,112,54,side<0?-10:0,-.5f,-.5f,10,1,1);
-   ModelRenderer tip=part(whisker,side*9,0,0);box(tip,112,54,side<0?-6:0,-.5f,-.5f,6,1,1);tip.yRot=side*.45f;whiskers.add(whisker);
-   for(int k=0;k<5;k++){ModelRenderer hair=part(head,side*(3+k%2),-5+k,-1+k);box(hair,96,64,side<0?-4:0,-3,-1,4,6,3);hair.zRot=side*.4f;manes.add(hair);}
+   box(head,MANE,side<0?-5.3f:3.3f,-4.8f,-7,2,2,4);
+   box(head,EYE,side<0?-5.5f:4.5f,-3.9f,-8,1,2,4);
+   box(head,PUPIL,side<0?-5.65f:5.35f,-3.7f,-7,1,2,1);
+   box(head,MANE,side<0?-3.5f:1.5f,-2.1f,-14.3f,2,1,1);
+   for(int i=0;i<4;i++){
+    box(jaw,CLAW,side<0?-3.7f:2.7f,-1.4f,-7+i*2,1,2,1);
+    box(head,CLAW,side<0?-4:3,2,-11+i*2,1,i==0?3:2,1);
+   }
+   ModelRenderer horn=part(head,side*3.2f,-5,0);horn.zRot=side*.36f;horn.xRot=-.12f;
+   box(horn,HORN,-1.4f,-7,-1.5f,3,7,3);
+   ModelRenderer hornTip=part(horn,0,-6,0);hornTip.zRot=side*.20f;
+   box(hornTip,HORN,-1,-6,-1,2,6,2);
+   ModelRenderer branch=part(horn,0,-5,0);branch.zRot=side*.80f;box(branch,HORN,-1,-5,-1,2,5,2);
+   ModelRenderer branch2=part(hornTip,0,-3,0);branch2.xRot=.60f;box(branch2,HORN,-.5f,-4,-.5f,1,4,1);
+   ModelRenderer whisker=part(head,side*4,0,-11);box(whisker,LIGHT,side<0?-8:0,-.5f,-.5f,8,1,1);
+   ModelRenderer mid=part(whisker,side*8,0,0);mid.yRot=side*.45f;box(mid,LIGHT,side<0?-7:0,-.5f,-.5f,7,1,1);
+   ModelRenderer tip=part(mid,side*7,0,0);tip.zRot=side*.24f;box(tip,LIGHT,side<0?-5:0,-.5f,-.5f,5,1,1);whiskers.add(whisker);
+   for(int k=0;k<6;k++){
+    ModelRenderer hair=part(head,side*(4+k%2),-6+k,-1+k);
+    box(hair,k%2==0?MANE:FIN,side<0?-4:0,-2,-1,4,5,4);
+    hair.zRot=side*.43f;manes.add(hair);
+   }
   }
-  for(int k=0;k<5;k++)box(head,96,64,-2,-9+k*.4f,-4+k*1.5f,4,4,3);
+  for(int k=0;k<5;k++)box(head,k%2==0?MANE:FIN,-2,-9+k*.55f,-3+k*1.5f,4,4,3);
+ }
+ void addLimb(ModelRenderer a,ModelRenderer b,int side,int kind){limbs.add(a);knees.add(b);limbSide.add(side);limbKind.add(kind);}
+ void spine(ModelRenderer parent,int z,int height,int level){
+  ModelRenderer fin=part(parent,0,-height,z);box(fin,FIN,-1.5f,-4,0,3,4,4);box(fin,LIGHT,-.5f,-5,1,1,2,2);
+  fin.xRot=-.20f;fins.add(fin);
+  if(level>1)for(int side:new int[]{-1,1})box(parent,TEAL,side<0?-5:3,-height+1,z,2,2,4);
  }
  void tail(ModelRenderer parent,float x,float y,float z,int count){
+  int len=hybrid?5:7;
   for(int i=0;i<count;i++){
-   float width=Math.max(3,10-i*.6f);int wi=(int)width;int len=hybrid?5:8;
+   int w=Math.max(3,(int)((hybrid?8:11)-(hybrid?.65f:.43f)*i));
    ModelRenderer seg=part(parent,i==0?x:0,i==0?y:0,i==0?z:len);
-   box(seg,0,96,-wi/2f,-wi/2f,0,wi,wi,len+1);
-   box(seg,44,96,-wi/3f,wi/2f-1,0,Math.max(2,wi*2/3),2,len);
-   box(seg,96,64,-1,-wi/2f-3,2,2,3,4);
+   box(seg,SCALE,-w/2f,-w/2f,0,w,w,len+1);
+   box(seg,BELLY,-w/3f,w/2f-1,0,Math.max(2,w*2/3),2,len);
+   spine(seg,1,w/2,i<6?2:1);
    chain.add(seg);parent=seg;
   }
-  box(parent,96,64,-4,-3,hybrid?4:7,8,4,5);box(parent,96,64,-2,-4,hybrid?8:11,4,5,4);
+  for(int i=0;i<5;i++)box(parent,i%2==0?FIN:LIGHT,-3+i,-4+i%3,len-1+i,6-i,3,4);
  }
  ModelRenderer part(ModelRenderer parent,float x,float y,float z){ModelRenderer p=new ModelRenderer(256,256,0,0);p.setPos(x,y,z);if(parent!=null)parent.addChild(p);return p;}
- void box(ModelRenderer p,int u,int v,float x,float y,float z,int w,int h,int d){p.texOffs(u,v).addBox(x,y,z,w,h,d);}
+ void box(ModelRenderer p,int material,float x,float y,float z,int w,int h,int d){p.texOffs((material%4)*64,(material/4)*64).addBox(x,y,z,w,h,d);}
  void draw(MatrixStack m,IVertexBuilder b,int light,float age,float move,float yaw,float pitch,boolean air,String action,float attack){
-  boolean speaking="breath".equals(action)||"roar".equals(action);
-  float speed=air?.28f:.13f+move*.2f;
-  root.xRot=(air?-.12f:0)+(float)Math.sin(age*.12)*.035f;
-  root.y= (hybrid?-6:8)+(float)Math.sin(age*.15)*(air?1.8f:.3f);
-  head.yRot=Math.max(-.65f,Math.min(.65f,yaw*.012f));head.xRot=pitch*.009f+(speaking?-.12f:0);
-  jaw.xRot=speaking?.65f+.1f*(float)Math.sin(age*.8):.06f+.035f*(float)Math.sin(age*.18)+attack*.3f;
-  for(int i=0;i<chain.size();i++){ModelRenderer seg=chain.get(i);seg.yRot=(float)Math.sin(age*speed-i*.55f)*(air?.22f:.08f+move*.09f);seg.xRot=(float)Math.cos(age*speed-i*.50f)*(air?.18f:.05f);seg.zRot=air?(float)Math.sin(age*.15-i*.3)*.08f:0;}
-  for(int i=0;i<limbs.size();i++){ModelRenderer limb=limbs.get(i);float swing=(float)Math.cos(age*(.45f+move*.32f)+i*Math.PI/2)*move;limb.xRot=air?(hybrid?.18f:.32f):swing*.8f;limb.zRot=air?(i<2?-.3f:.3f):0;if(hybrid&&i==0)limb.xRot-=attack*1.2f;}
-  for(int i=0;i<whiskers.size();i++)whiskers.get(i).yRot=(i==0?-1:1)*(.2f+.12f*(float)Math.sin(age*.23));
-  for(int i=0;i<manes.size();i++)manes.get(i).xRot=(float)Math.sin(age*.25+i*.4)*.12f;
+  boolean speaking="breath".equals(action)||"roar".equals(action),dash="dash".equals(action);
+  float speed=air?.25f:.10f+move*.23f;
+  root.xRot=hybrid?(air?-.10f:0):(air?-.10f:0)+(float)Math.sin(age*.12)*.025f;
+  root.y=(hybrid?-2:11)+(float)Math.sin(age*.15)*(air?1.6f:.25f);
+  root.zRot=air?(float)Math.sin(age*.12)*.06f:0;
+  for(int i=0;i<neck.size();i++){
+   ModelRenderer n=neck.get(i);n.xRot=-(i==0?.44f:i==1?.34f:.15f)+(float)Math.sin(age*.12+i*.6f)*.04f+(dash?.10f:0);
+   n.yRot=(float)Math.sin(age*.10-i*.45f)*.06f;
+  }
+  head.yRot=Math.max(-.65f,Math.min(.65f,yaw*.012f));head.xRot=(hybrid?0:.55f)+pitch*.009f+(speaking?-.14f:0);
+  jaw.xRot=speaking?.56f+.12f*(float)Math.sin(age*.8):.035f+.025f*(float)Math.sin(age*.18)+attack*.28f;
+  for(int i=0;i<chain.size();i++){
+   ModelRenderer seg=chain.get(i);float phase=age*speed-i*.48f;
+   seg.yRot=(float)Math.sin(phase)*(air?.13f:.055f+move*.06f)+(hybrid?.045f:0);
+   seg.xRot=(float)Math.cos(phase)*(air?.11f:.036f)+(hybrid&&i==0?.28f:0);
+   seg.zRot=air?(float)Math.sin(age*.15-i*.3)*.05f:0;
+  }
+  for(int i=0;i<limbs.size();i++){
+   ModelRenderer limb=limbs.get(i),knee=knees.get(i);int side=limbSide.get(i),kind=limbKind.get(i);
+   float swing=(float)Math.cos(age*(.38f+move*.28f)+(side==1?Math.PI:0)+(kind==0||kind==3?Math.PI:0))*move;
+   limb.xRot=air?(hybrid?-.12f:.22f):swing*(hybrid?.65f:.40f);
+   limb.zRot=air?side*.18f:(hybrid&&kind==0?side*.08f:0);
+   knee.xRot=air?(kind==0?-.34f:.32f):Math.max(0,-swing)*.42f;
+   if(hybrid&&kind==0&&side==-1)limb.xRot-=attack*1.1f;
+  }
+  for(int i=0;i<whiskers.size();i++)whiskers.get(i).yRot=(i==0?-1:1)*(.18f+.12f*(float)Math.sin(age*.21));
+  for(int i=0;i<manes.size();i++)manes.get(i).xRot=(float)Math.sin(age*.24+i*.4)*.10f;
+  for(int i=0;i<fins.size();i++)fins.get(i).xRot=-.20f+(float)Math.sin(age*.18-i*.3)*.08f;
   root.render(m,b,light,OverlayTexture.NO_OVERLAY);
  }
 }
