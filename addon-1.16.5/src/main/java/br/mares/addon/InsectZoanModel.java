@@ -8,26 +8,26 @@ import com.mojang.blaze3d.vertex.IVertexBuilder;
 /** Original, articulated species-specific insect Zoan rig. */
 final class InsectZoanModel {
  static final int SHELL=0,EDGE=1,VENTRAL=2,DARK=3,YELLOW=4,BLACK=5,EYE=6,MEMBRANE=7,VEIN=8,HORN=9,CLAW=10,CLOTH=11,TRIM=12,ACCENT=13,MOUTH=14,JOINT=15;
- final boolean hornet,hybrid;
+ final boolean hornet,hybrid,slim;
  final ModelRenderer root,head,abdomen;
  final List<ModelRenderer> legs=new ArrayList<>(),shins=new ArrayList<>(),feet=new ArrayList<>(),arms=new ArrayList<>(),forearms=new ArrayList<>(),antennae=new ArrayList<>(),antennaTips=new ArrayList<>(),mandibles=new ArrayList<>(),wingRoots=new ArrayList<>(),wingTips=new ArrayList<>(),elytra=new ArrayList<>(),abdomenSegments=new ArrayList<>();
  final List<Integer> legSides=new ArrayList<>(),legRows=new ArrayList<>(),wingSides=new ArrayList<>();
  InsectZoanModel(String id){
-  hornet=id.startsWith("hornet");hybrid=id.endsWith("heavy");
+  hornet=id.startsWith("hornet");hybrid=id.endsWith("heavy");slim=id.contains("alex");
   root=part(null,0,hybrid?-2:12,0);
   int primary=hornet?YELLOW:SHELL;
   if(hybrid){
-   box(root,primary,-6,-7,-4,12,14,8);
+   box(root,primary,slim?-5:-6,-7,-4,slim?10:12,14,8);
    box(root,VENTRAL,-4,-5,-4.5f,8,11,2);
    for(int i=0;i<3;i++)box(root,EDGE,-4,-4+i*4,-5,8,1,1);
    box(root,CLOTH,-5,7,-3,10,5,6);
    box(root,TRIM,-5,7,-3.5f,10,2,1);
    for(int side:new int[]{-1,1}){
-    ModelRenderer arm=part(root,side*6,-5,0);
-    box(arm,primary,side<0?-4:0,-1,-2.5f,4,8,5);
+    ModelRenderer arm=part(root,side*(slim?5:6),-5,0);
+    int aw=slim?3:4;box(arm,primary,side<0?-aw:0,-1,-2.5f,aw,8,5);
     box(arm,hornet?BLACK:EDGE,side<0?-5:1,-2,-2,4,3,4);
     ModelRenderer fore=part(arm,side*1.5f,6,0);
-    box(fore,primary,-2,0,-2,4,7,4);
+    box(fore,primary,slim?-1.5f:-2,0,-2,slim?3:4,7,4);
     box(fore,JOINT,-1.5f,6,-1.5f,3,2,3);
     for(int c=0;c<3;c++)box(fore,CLAW,-1.5f+c*1.2f,8,-2,1,2,2);
     arms.add(arm);forearms.add(fore);
@@ -142,11 +142,11 @@ final class InsectZoanModel {
  }
  ModelRenderer part(ModelRenderer parent,float x,float y,float z){ModelRenderer p=new ModelRenderer(256,256,0,0);p.setPos(x,y,z);if(parent!=null)parent.addChild(p);return p;}
  void box(ModelRenderer p,int material,float x,float y,float z,int w,int h,int d){p.texOffs((material%4)*64,(material/4)*64).addBox(x,y,z,w,h,d);}
- void draw(MatrixStack m,IVertexBuilder buffer,int light,float age,float move,float yaw,float pitch,boolean air,float attack){
+ void draw(MatrixStack m,IVertexBuilder buffer,int light,float age,float gait,float move,float yaw,float pitch,boolean air,float attack){
   root.xRot=air?(hybrid?-.08f:.12f):0;
   root.y=(hybrid?-2:12)+(float)Math.sin(age*.16)*(air?1.2f:.25f);
   head.yRot=Math.max(-.6f,Math.min(.6f,yaw*.011f));head.xRot=pitch*.01f;
-  float gait=age*(.32f+move*.55f);
+  
   for(int i=0;i<legs.size();i++){
    int side=legSides.get(i),row=legRows.get(i);
    float swing=(float)Math.sin(gait+(row%2)*Math.PI+(side==1?Math.PI:0))*move;

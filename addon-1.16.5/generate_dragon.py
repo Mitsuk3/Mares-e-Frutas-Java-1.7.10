@@ -10,10 +10,10 @@ def png(path,w,h,fn):
   buf.append(0)
   for x in range(w):buf.extend(fn(x,y))
  path.write_bytes(b'\x89PNG\r\n\x1a\n'+c(b'IHDR',struct.pack('>IIBBBBB',w,h,8,6,0,0,0))+c(b'IDAT',zlib.compress(buf,9))+c(b'IEND',b''))
-for name in ['dragon_walk','dragon_heavy']:
+for name in ['dragon_walk','dragon_heavy','dragon_alex_heavy']:
  def tex(x,y):
   u,v=x/4,y/4;mat=int(u//64)+4*int(v//64);u%=64;v%=64
-  palette=[(33,111,175),(224,184,111),(24,46,77),(214,177,96),(78,180,214),(236,226,194),(33,48,79),(247,173,44),(16,22,32),(42,119,171),(207,162,66),(102,38,43),(30,136,156),(165,221,231),(34,92,141),(65,112,163)]
+  palette=[(33,111,175),(224,184,111),(24,46,77),(214,177,96),(78,180,214),(236,226,194),(33,48,79),(247,173,44),(16,22,32),(42,119,171),(207,162,66),(102,38,43),(30,136,156),(165,221,231),(165,126,93),(65,112,163)]
   base=palette[mat];shade=0
   if mat in (0,9,12,14,15):
    row=int(v/4);col=(u+(row%2)*3)%6;vv=v%4

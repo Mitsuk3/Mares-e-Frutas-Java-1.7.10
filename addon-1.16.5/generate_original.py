@@ -10,7 +10,7 @@ def png(path,w,h,fn):
   pixels.append(0)
   for x in range(w):pixels.extend(fn(x,y))
  path.write_bytes(b'\x89PNG\r\n\x1a\n'+c(b'IHDR',struct.pack('>IIBBBBB',w,h,8,6,0,0,0))+c(b'IDAT',zlib.compress(pixels,9))+c(b'IEND',b''))
-for name in ['beetle_walk','beetle_heavy','hornet_walk','hornet_heavy']:
+for name in ['beetle_walk','beetle_heavy','hornet_walk','hornet_heavy','beetle_alex_heavy','hornet_alex_heavy']:
  hornet=name.startswith('hornet');hybrid=name.endswith('heavy')
  # Each 64x64 logical UV region is a specific material, not an overlapping color band.
  def tex(x,y):

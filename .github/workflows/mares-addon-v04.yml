@@ -59,7 +59,7 @@ jobs:
               assert 'br/mares/addon/NativeLoadout.class' in z.namelist()
               assert 'br/mares/addon/OriginalForms$Rendered.class' in z.namelist()
               import struct
-              for form in ('dragon_walk','dragon_heavy','beetle_walk','beetle_heavy','hornet_walk','hornet_heavy'):
+              for form in ('dragon_walk','dragon_heavy','beetle_walk','beetle_heavy','hornet_walk','hornet_heavy','dragon_alex_heavy','beetle_alex_heavy','hornet_alex_heavy'):
                   tex=z.read('assets/maresjava/textures/forms/'+form+'.png')
                   assert struct.unpack('>II',tex[16:24]) == (1024,1024)
               import json
@@ -68,15 +68,15 @@ jobs:
                   assert len([k for k in d if k.startswith('ability.mineminenomi.mares_')]) == 28
               for name in ('buku_buku_no_mi','mira_mira_no_mi','fuku_fuku_no_mi','kibi_kibi_no_mi','mushi_mushi_no_mi_model_kabutomushi','mushi_mushi_no_mi_model_suzumebachi','uo_uo_no_mi_model_seiryu'):
                   assert 'assets/maresjava/textures/item/'+name+'.png' in z.namelist()
-              assert all('br/mares/addon/'+c+'.class' in z.namelist() for c in ('NewFruits','Progress','Harbor','SailboatItem','SailRender','OriginalForms','OriginalFormRender','OriginalStructures','DragonTarget','DragonPowers','AzureDragonModel','InsectZoanModel'))
+              assert all('br/mares/addon/'+c+'.class' in z.namelist() for c in ('NewFruits','Progress','Harbor','SailboatItem','SailRender','OriginalForms','OriginalFormRender','OriginalStructures','DragonTarget','DragonPowers','AzureDragonModel','InsectZoanModel','FormPhysics','FormHands'))
               assert len([n for n in z.namelist() if n.startswith('assets/maresjava/textures/abilities/') and n.endswith('.png')]) == 28
-              assert len([n for n in z.namelist() if n.startswith('assets/maresjava/textures/forms/') and n.endswith('.png')]) == 6
+              assert len([n for n in z.namelist() if n.startswith('assets/maresjava/textures/forms/') and n.endswith('.png')]) == 9
               assert len([n for n in z.namelist() if n.startswith('assets/maresjava/sounds/') and n.endswith('.ogg')]) == 9
               assert not any(n.endswith('Addon$ThreadItem.class') for n in z.namelist())
               assert not any(n.startswith(('assets/mineminenomi/','xyz/pixelatedw/','br/mares/java/')) for n in z.namelist())
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: Mares-Addon-V084-all-zoan-rigs-alpha
+          name: Mares-Addon-V085-all-zoan-physics-alpha
           path: addon-1.16.5/build/libs/mares-addon-*.jar
           if-no-files-found: error

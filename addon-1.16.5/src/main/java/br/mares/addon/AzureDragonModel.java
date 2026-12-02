@@ -10,19 +10,19 @@ final class AzureDragonModel {
  final ModelRenderer root,head,jaw;
  final List<ModelRenderer> chain=new ArrayList<>(),neck=new ArrayList<>(),limbs=new ArrayList<>(),knees=new ArrayList<>(),whiskers=new ArrayList<>(),manes=new ArrayList<>(),fins=new ArrayList<>();
  final List<Integer> limbSide=new ArrayList<>(),limbKind=new ArrayList<>();
- final boolean hybrid;
+ final boolean hybrid,slim;
  AzureDragonModel(String id){
-  hybrid=id.endsWith("heavy");
+  hybrid=id.endsWith("heavy");slim=id.contains("alex");
   root=part(null,0,hybrid?-2:11,0);
   if(hybrid){
-   box(root,SCALE,-7,-7,-4,14,14,8);
+   box(root,SCALE,slim?-6:-7,-7,-4,slim?12:14,14,8);
    box(root,TEAL,-6,6,-3,12,5,6);
    box(root,CLOTH,-6,10,-4,12,5,8);
    for(int k=0;k<4;k++)box(root,BELLY,-4,-6+k*3,-4.5f,8,3,2);
    box(root,GOLD,-6,9,-4.5f,12,2,2);box(root,GOLD,-2,9,-6,4,4,2);
    for(int side:new int[]{-1,1}){
-    ModelRenderer shoulder=part(root,side*7,-5,0);
-    box(shoulder,SCALE,side<0?-5:0,-1,-3,5,8,6);
+    ModelRenderer shoulder=part(root,side*(slim?6:7),-5,0);
+    int aw=slim?4:5;box(shoulder,SCALE,side<0?-aw:0,-1,-3,aw,8,6);
     box(shoulder,FIN,side<0?-6:1,-3,-1,5,3,5);
     ModelRenderer fore=part(shoulder,side*2,7,0);
     box(fore,TEAL,-2,0,-3,4,8,5);box(fore,GOLD,-2.5f,5,-3.5f,5,2,6);
@@ -64,28 +64,28 @@ final class AzureDragonModel {
    }
   }
   // Broad, stepped face and articulated lower jaw.
-  box(head,SCALE,-5,-6,-5,10,9,8);
-  box(head,SNOUT,-4.5f,-2,-12,9,5,8);box(head,SNOUT,-3.5f,-1,-14,7,3,3);
+  box(head,hybrid?14:SCALE,-5,-6,-5,10,9,8);
+  if(!hybrid){box(head,SNOUT,-4.5f,-2,-12,9,5,8);box(head,SNOUT,-3.5f,-1,-14,7,3,3);}else{box(head,14,-1,-2,-6,2,3,2);box(head,MANE,-4,1,-5,8,2,2);for(int side:new int[]{-1,1}){box(head,EYE,side<0?-3.6f:1.5f,-3.5f,-5.2f,2,1,1);box(head,MANE,side<0?-4:1,-4.5f,-5.3f,3,1,1);box(head,MANE,side<0?-5:3,0,-5,2,7,2);}}
   box(head,MANE,-4,-7,-2,8,2,5);box(head,LIGHT,-3,-8,-1,6,2,3);
-  jaw=part(head,0,2,-5);box(jaw,BELLY,-4,0,-8,8,2,9);box(jaw,MOUTH,-3.5f,-.5f,-7,7,1,6);
+  jaw=part(head,0,2,-5);if(!hybrid){box(jaw,BELLY,-4,0,-8,8,2,9);box(jaw,MOUTH,-3.5f,-.5f,-7,7,1,6);}else{box(jaw,14,-3,0,-1,6,2,2);box(jaw,MANE,-2,1,-1,4,3,2);}
   for(int side:new int[]{-1,1}){
-   box(head,MANE,side<0?-5.3f:3.3f,-4.8f,-7,2,2,4);
+   if(!hybrid){box(head,MANE,side<0?-5.3f:3.3f,-4.8f,-7,2,2,4);
    box(head,EYE,side<0?-5.5f:4.5f,-3.9f,-8,1,2,4);
    box(head,PUPIL,side<0?-5.65f:5.35f,-3.7f,-7,1,2,1);
    box(head,MANE,side<0?-3.5f:1.5f,-2.1f,-14.3f,2,1,1);
    for(int i=0;i<4;i++){
     box(jaw,CLAW,side<0?-3.7f:2.7f,-1.4f,-7+i*2,1,2,1);
     box(head,CLAW,side<0?-4:3,2,-11+i*2,1,i==0?3:2,1);
-   }
+   }}
    ModelRenderer horn=part(head,side*3.2f,-5,0);horn.zRot=side*.36f;horn.xRot=-.12f;
    box(horn,HORN,-1.4f,-7,-1.5f,3,7,3);
    ModelRenderer hornTip=part(horn,0,-6,0);hornTip.zRot=side*.20f;
    box(hornTip,HORN,-1,-6,-1,2,6,2);
    ModelRenderer branch=part(horn,0,-5,0);branch.zRot=side*.80f;box(branch,HORN,-1,-5,-1,2,5,2);
    ModelRenderer branch2=part(hornTip,0,-3,0);branch2.xRot=.60f;box(branch2,HORN,-.5f,-4,-.5f,1,4,1);
-   ModelRenderer whisker=part(head,side*4,0,-11);box(whisker,LIGHT,side<0?-8:0,-.5f,-.5f,8,1,1);
-   ModelRenderer mid=part(whisker,side*8,0,0);mid.yRot=side*.45f;box(mid,LIGHT,side<0?-7:0,-.5f,-.5f,7,1,1);
-   ModelRenderer tip=part(mid,side*7,0,0);tip.zRot=side*.24f;box(tip,LIGHT,side<0?-5:0,-.5f,-.5f,5,1,1);whiskers.add(whisker);
+   ModelRenderer whisker=part(head,side*4,0,hybrid?-5:-11);int a=hybrid?3:8;box(whisker,LIGHT,side<0?-a:0,-.5f,-.5f,a,1,1);
+   ModelRenderer mid=part(whisker,side*a,0,0);mid.yRot=side*.58f;int w2=hybrid?2:7;box(mid,LIGHT,side<0?-w2:0,-.5f,-.5f,w2,1,1);
+   ModelRenderer tip=part(mid,side*w2,0,0);tip.zRot=side*.40f;int w3=hybrid?2:5;box(tip,LIGHT,side<0?-w3:0,-.5f,-.5f,w3,1,1);whiskers.add(whisker);
    for(int k=0;k<6;k++){
     ModelRenderer hair=part(head,side*(4+k%2),-6+k,-1+k);
     box(hair,k%2==0?MANE:FIN,side<0?-4:0,-2,-1,4,5,4);
@@ -114,9 +114,9 @@ final class AzureDragonModel {
  }
  ModelRenderer part(ModelRenderer parent,float x,float y,float z){ModelRenderer p=new ModelRenderer(256,256,0,0);p.setPos(x,y,z);if(parent!=null)parent.addChild(p);return p;}
  void box(ModelRenderer p,int material,float x,float y,float z,int w,int h,int d){p.texOffs((material%4)*64,(material/4)*64).addBox(x,y,z,w,h,d);}
- void draw(MatrixStack m,IVertexBuilder b,int light,float age,float move,float yaw,float pitch,boolean air,String action,float attack){
+ void draw(MatrixStack m,IVertexBuilder b,int light,float age,float gait,float move,float yaw,float pitch,boolean air,String action,float attack){
   boolean speaking="breath".equals(action)||"roar".equals(action),dash="dash".equals(action);
-  float speed=air?.25f:.10f+move*.23f;
+  float phaseBase=air?age*.22f:gait*.65f;
   root.xRot=hybrid?(air?-.10f:0):(air?-.10f:0)+(float)Math.sin(age*.12)*.025f;
   root.y=(hybrid?-2:11)+(float)Math.sin(age*.15)*(air?1.6f:.25f);
   root.zRot=air?(float)Math.sin(age*.12)*.06f:0;
@@ -127,17 +127,17 @@ final class AzureDragonModel {
   head.yRot=Math.max(-.65f,Math.min(.65f,yaw*.012f));head.xRot=(hybrid?0:.55f)+pitch*.009f+(speaking?-.14f:0);
   jaw.xRot=speaking?.56f+.12f*(float)Math.sin(age*.8):.035f+.025f*(float)Math.sin(age*.18)+attack*.28f;
   for(int i=0;i<chain.size();i++){
-   ModelRenderer seg=chain.get(i);float phase=age*speed-i*.48f;
-   seg.yRot=(float)Math.sin(phase)*(air?.13f:.055f+move*.06f)+(hybrid?.045f:0);
-   seg.xRot=(float)Math.cos(phase)*(air?.11f:.036f)+(hybrid&&i==0?.28f:0);
+   ModelRenderer seg=chain.get(i);float phase=phaseBase-i*.49f;
+   seg.yRot=(float)Math.sin(phase)*(air?.23f:.025f+move*.09f)+(hybrid?.045f:0);
+   seg.xRot=(float)Math.cos(phase)*(air?.15f:.018f+move*.025f)+(hybrid&&i==0?.28f:0);
    seg.zRot=air?(float)Math.sin(age*.15-i*.3)*.05f:0;
   }
   for(int i=0;i<limbs.size();i++){
    ModelRenderer limb=limbs.get(i),knee=knees.get(i);int side=limbSide.get(i),kind=limbKind.get(i);
-   float swing=(float)Math.cos(age*(.38f+move*.28f)+(side==1?Math.PI:0)+(kind==0||kind==3?Math.PI:0))*move;
+   float swing=(float)Math.cos(gait+(side==1?Math.PI:0)+(kind==0||kind==3?Math.PI:0))*move;
    limb.xRot=air?(hybrid?-.12f:.22f):swing*(hybrid?.65f:.40f);
    limb.zRot=air?side*.18f:(hybrid&&kind==0?side*.08f:0);
-   knee.xRot=air?(kind==0?-.34f:.32f):Math.max(0,-swing)*.42f;
+   knee.xRot=air?(kind==0?-.25f:.36f):kind==0?-.10f-Math.max(0,swing)*.20f:Math.max(0,-swing)*.58f;
    if(hybrid&&kind==0&&side==-1)limb.xRot-=attack*1.1f;
   }
   for(int i=0;i<whiskers.size();i++)whiskers.get(i).yRot=(i==0?-1:1)*(.18f+.12f*(float)Math.sin(age*.21));
